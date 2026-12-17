@@ -66,4 +66,170 @@
             class="shipping-btn px-2.5 py-1 text-xs font-medium rounded-md border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 transition-colors">
             8000원
           </button>
-          <button type="button" data-
+          <button type="button" data-shipping="10000"
+            class="shipping-btn px-2.5 py-1 text-xs font-medium rounded-md border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 transition-colors">
+            10000원
+          </button>
+          <button type="button" data-shipping="12000"
+            class="shipping-btn px-2.5 py-1 text-xs font-medium rounded-md border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 transition-colors">
+            12000원
+          </button>
+          <button type="button" data-shipping="15000"
+            class="shipping-btn px-2.5 py-1 text-xs font-medium rounded-md border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 transition-colors">
+            15000원
+          </button>
+          <button type="button" id="shippingCustomBtn"
+            class="shipping-btn px-2.5 py-1 text-xs font-medium rounded-md border border-slate-300 bg-slate-50 text-slate-700 hover:bg-slate-100 transition-colors">
+            직접입력
+          </button>
+        </div>
+      </div>
+
+      <!-- 마진 (퍼센트 / 금액 선택) -->
+      <div>
+        <div class="flex items-center justify-between mb-1">
+          <label for="margin" class="text-sm font-semibold text-slate-700">마진</label>
+          <div class="inline-flex rounded-md border border-slate-300 overflow-hidden text-xs font-semibold">
+            <label class="cursor-pointer">
+              <input type="radio" name="marginType" value="percent" class="peer sr-only" checked>
+              <span class="block px-3 py-1 bg-white text-slate-600 peer-checked:bg-blue-600 peer-checked:text-white transition-colors">%</span>
+            </label>
+            <label class="cursor-pointer border-l border-slate-300">
+              <input type="radio" name="marginType" value="amount" class="peer sr-only">
+              <span class="block px-3 py-1 bg-white text-slate-600 peer-checked:bg-blue-600 peer-checked:text-white transition-colors">원</span>
+            </label>
+          </div>
+        </div>
+        <div class="relative">
+          <input type="text" id="margin" placeholder="0"
+            class="w-full px-4 py-2.5 pr-10 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-right font-medium text-slate-800">
+          <span id="marginUnit" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 text-sm">%</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 구분선 -->
+    <div class="border-t border-slate-200"></div>
+
+    <!-- 오픈마켓별 판매가격 출력 영역 -->
+    <div class="space-y-3">
+      <h2 class="text-sm font-semibold text-slate-500">마켓별 판매가격</h2>
+
+      <!-- 쿠팡 -->
+      <div class="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-lg px-4 py-3">
+        <span class="font-semibold text-slate-700">쿠팡</span>
+        <span id="priceCoupang" class="text-lg font-bold text-slate-900">0 <span class="text-sm font-normal text-slate-500">원</span></span>
+      </div>
+
+      <!-- 스마트스토어 -->
+      <div class="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-lg px-4 py-3">
+        <span class="font-semibold text-slate-700">스스 (스마트스토어)</span>
+        <span id="priceSmartstore" class="text-lg font-bold text-slate-900">0 <span class="text-sm font-normal text-slate-500">원</span></span>
+      </div>
+
+      <!-- 11번가 -->
+      <div class="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-lg px-4 py-3">
+        <span class="font-semibold text-slate-700">11번가</span>
+        <span id="price11st" class="text-lg font-bold text-slate-900">0 <span class="text-sm font-normal text-slate-500">원</span></span>
+      </div>
+
+      <!-- 지마켓/옥션 -->
+      <div class="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-lg px-4 py-3">
+        <span class="font-semibold text-slate-700">지마켓 / 옥션</span>
+        <span id="priceGmarketAuction" class="text-lg font-bold text-slate-900">0 <span class="text-sm font-normal text-slate-500">원</span></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- UI 스크립트 (계산 수식 없음) -->
+  <script>
+    const marginTypeInputs = document.querySelectorAll('input[name="marginType"]');
+    const marginUnit = document.getElementById('marginUnit');
+
+    marginTypeInputs.forEach(input => {
+      input.addEventListener('change', (e) => {
+        marginUnit.textContent = e.target.value === 'percent' ? '%' : '원';
+      });
+    });
+
+    const shippingInput = document.getElementById('shippingFee');
+    const shippingBtns = document.querySelectorAll('.shipping-btn');
+    const shippingCustomBtn = document.getElementById('shippingCustomBtn');
+
+    function setActiveShippingBtn(activeBtn) {
+      shippingBtns.forEach(btn => {
+        btn.classList.remove('bg-blue-600', 'text-white', 'border-blue-600', 'hover:bg-blue-700');
+        btn.classList.add('bg-white', 'text-slate-700', 'border-slate-300', 'hover:bg-slate-50');
+      });
+      if (activeBtn) {
+        activeBtn.classList.remove('bg-white', 'text-slate-700', 'border-slate-300', 'hover:bg-slate-50');
+        activeBtn.classList.add('bg-blue-600', 'text-white', 'border-blue-600', 'hover:bg-blue-700');
+      }
+    }
+
+    shippingBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (btn === shippingCustomBtn) {
+          shippingInput.value = '';
+          setActiveShippingBtn(shippingCustomBtn);
+          shippingInput.focus();
+          return;
+        }
+        shippingInput.value = btn.dataset.shipping;
+        setActiveShippingBtn(btn);
+      });
+    });
+
+    shippingInput.addEventListener('input', () => {
+      const val = shippingInput.value.trim();
+      const matched = Array.from(shippingBtns).find(b => b.dataset.shipping === val);
+      setActiveShippingBtn(matched || shippingCustomBtn);
+    });
+
+    // 실시간 환율 자동 조회 후 박스에 표시 -> [환율] 버튼 클릭 시 exchangeRate 입력박스에 적용
+    const applyRateBtn = document.getElementById('applyRateBtn');
+    const apiRateBox = document.getElementById('apiRateBox');
+    const exchangeRateInput = document.getElementById('exchangeRate');
+
+    async function fetchJpyPer100() {
+      try {
+        const res = await fetch('https://api.frankfurter.dev/v2/rate/jpy/krw');
+        if (res.ok) {
+          const data = await res.json();
+          if (data && typeof data.rate === 'number') {
+            return (data.rate * 100).toFixed(2);
+          }
+        }
+      } catch (_) {}
+
+      const res2 = await fetch('https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/jpy.json');
+      if (!res2.ok) throw new Error('fetch failed');
+      const data2 = await res2.json();
+      if (data2 && data2.jpy && typeof data2.jpy.krw === 'number') {
+        return (data2.jpy.krw * 100).toFixed(2);
+      }
+
+      throw new Error('invalid payload');
+    }
+
+    async function loadApiRate() {
+      apiRateBox.value = '실시간 환율 불러오는 중...';
+      try {
+        const rate100 = await fetchJpyPer100();
+        apiRateBox.value = rate100;
+      } catch (e) {
+        apiRateBox.value = '조회 실패';
+      }
+    }
+
+    applyRateBtn.addEventListener('click', () => {
+      const val = apiRateBox.value.trim();
+      if (!val || val === '조회 실패' || val === '실시간 환율 불러오는 중...') return;
+      exchangeRateInput.value = val;
+    });
+
+    loadApiRate();
+  </script>
+
+</body>
+</html>

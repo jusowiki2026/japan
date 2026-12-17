@@ -201,11 +201,11 @@
       </div>
     </section>
 
-    <!-- ==================== 메뉴 3: 타 판매자 마진 역추적 계산기 ==================== -->
+    <!-- ==================== 메뉴 3: 최소 매입가 엔화 계산기 ==================== -->
     <section id="panel-reverse" class="menu-panel space-y-6">
       <div class="text-center border-b border-slate-200 pb-4">
-        <h2 class="text-xl font-bold text-slate-800">타 판매자 마진 역추적</h2>
-        <p class="text-xs text-slate-500 mt-1">판매가 - 마진 - 배송비 기준 최소 매입가 역산</p>
+        <h2 class="text-xl font-bold text-slate-800">최소 매입가 계산기</h2>
+        <p class="text-xs text-slate-500 mt-1">목표 마진·배송비·수수료 기준 매입 상한(엔)</p>
       </div>
 
       <div class="space-y-4">
@@ -320,7 +320,7 @@
 
       <div class="bg-slate-50 border border-slate-200 rounded-xl px-4 py-4 flex items-center justify-between">
         <span class="text-sm font-bold text-slate-700">최소매입가</span>
-        <span id="revMinBuyJpy" class="text-2xl font-bold text-blue-600">0원</span>
+        <span id="revMinBuyJpy" class="text-2xl font-bold text-blue-600">0엔</span>
       </div>
     </section>
   </div>
@@ -514,7 +514,7 @@
       });
     });
 
-    // 메뉴3: 타 판매자 마진 역추적 계산기 (최소매입가 역산)
+    // 메뉴3: 최소 매입가 엔화 계산기
     const revSaleInput = document.getElementById('revSalePrice');
     const revMarginInput = document.getElementById('revMargin');
     const revMarginTypeInputs = document.querySelectorAll('input[name="revMarginType"]');
@@ -558,7 +558,7 @@
       const feeRate = Math.min(Math.max(parseNum(revFeeInput.value) / 100, 0), 0.99);
 
       if (salePrice <= 0 || rate100 <= 0) {
-        revMinBuyJpyEl.textContent = '0원';
+        revMinBuyJpyEl.textContent = '0엔';
         return;
       }
 
@@ -567,7 +567,7 @@
       const maxBuyKrw = payoutKrw - marginKrw - shippingKrw;
       const minBuyJpy = maxBuyKrw > 0 ? Math.floor((maxBuyKrw / rate100) * 100) : 0;
 
-      revMinBuyJpyEl.textContent = `${minBuyJpy.toLocaleString('ko-KR')}원`;
+      revMinBuyJpyEl.textContent = `${minBuyJpy.toLocaleString('ko-KR')}엔`;
     }
 
     revSaleInput.addEventListener('input', () => {

@@ -21,7 +21,7 @@
         <label for="buyPrice" class="block text-sm font-semibold text-slate-700 mb-1">구매가 (엔)</label>
         <div class="relative">
           <input type="text" id="buyPrice" placeholder="0"
-            class="w-full px-4 py-2.5 pr-10 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-right font-medium text-slate-800">
+            class="calc-input w-full px-4 py-2.5 pr-10 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-right font-medium text-slate-800">
           <span class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 text-sm">¥</span>
         </div>
       </div>
@@ -42,7 +42,7 @@
         <!-- 환율(100엔 기준) 텍스트박스 -->
         <div class="relative">
           <input type="text" id="exchangeRate" value="900" placeholder="0"
-            class="w-full px-4 py-2.5 pr-10 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-right font-medium text-slate-800">
+            class="calc-input w-full px-4 py-2.5 pr-10 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-right font-medium text-slate-800">
           <span class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 text-sm">원</span>
         </div>
       </div>
@@ -76,7 +76,7 @@
         </div>
         <div class="relative">
           <input type="text" id="shippingFee" placeholder="0"
-            class="w-full px-4 py-2.5 pr-10 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-right font-medium text-slate-800">
+            class="calc-input w-full px-4 py-2.5 pr-10 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-right font-medium text-slate-800">
           <span class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 text-sm">원</span>
         </div>
       </div>
@@ -98,7 +98,7 @@
         </div>
         <div class="relative">
           <input type="text" id="margin" placeholder="0"
-            class="w-full px-4 py-2.5 pr-10 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-right font-medium text-slate-800">
+            class="calc-input w-full px-4 py-2.5 pr-10 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-right font-medium text-slate-800">
           <span id="marginUnit" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 text-sm">%</span>
         </div>
       </div>
@@ -139,18 +139,128 @@
     </div>
   </div>
 
-  <!-- UI 스크립트 (계산 수식 없음) -->
+  <!-- UI + 실시간 환율 + 마켓별 판매가 계산 스크립트 -->
   <script>
+    const buyPriceInput = document.getElementById('buyPrice');
+    const exchangeRateInput = document.getElementById('exchangeRate');
+    const shippingInput = document.getElementById('shippingFee');
+    const marginInput = document.getElementById('margin');
     const marginTypeInputs = document.querySelectorAll('input[name="marginType"]');
     const marginUnit = document.getElementById('marginUnit');
+
+    const priceCoupangEl = document.getElementById('priceCoupang');
+    const priceSmartstoreEl = document.getElementById('priceSmartstore');
+    const price11stEl = document.getElementById('price11st');
+    const priceGmarketAuctionEl = document.getElementById('priceGmarketAuction');
+
+    // 마켓별 수수료율
+    const MARKET_FEES = {
+      coupang: 0.108,
+      smartstore: 0.056,
+      st11: 0.130,
+      gmarketAuction: 0.130
+    };
+
+    function parseNum(str) {
+      if (!str) return 0;
+      const cleaned = String(str).replace(/,/g, '').trim();
+      const num = parseFloat(cleaned);
+      return Number.isNaN(num) ? 0 : num;
+    }
+
+    function formatCommaInput(input, allowDecimal = false) {
+      let raw = input.value.replace(/,/g, '');
+      if (allowDecimal) {
+        raw = raw.replace(/[^0-9.]/g, '');
+        const parts = raw.split('.');
+        if (parts.length > 2) raw = parts[0] + '.' + parts.slice(1).join('');
+        const [intPart, decPart] = raw.split('.');
+        const formattedInt = intPart ? Number(intPart).toLocaleString('ko-KR') : '';
+        input.value = decPart !== undefined ? `${formattedInt}.${decPart}` : formattedInt;
+      } else {
+        raw = raw.replace(/[^0-9]/g, '');
+        input.value = raw ? Number(raw).toLocaleString('ko-KR') : '';
+      }
+    }
+
+    function setPriceText(el, price) {
+      const formatted = Math.max(0, Math.round(price)).toLocaleString('ko-KR');
+      el.innerHTML = `${formatted} <span class="text-sm font-normal text-slate-500">원</span>`;
+    }
+
+    function ceilToTen(val) {
+      if (val <= 0) return 0;
+      return Math.ceil(val / 10) * 10;
+    }
+
+    function calculatePrices() {
+      const buyJpy = parseNum(buyPriceInput.value);
+      const rate100 = parseNum(exchangeRateInput.value);
+      const shippingKrw = parseNum(shippingInput.value);
+      const marginVal = parseNum(marginInput.value);
+      const marginType = document.querySelector('input[name="marginType"]:checked').value;
+
+      // 입력값이 모두 비어있거나 0일 때
+      if (buyJpy <= 0 && shippingKrw <= 0) {
+        setPriceText(priceCoupangEl, 0);
+        setPriceText(priceSmartstoreEl, 0);
+        setPriceText(price11stEl, 0);
+        setPriceText(priceGmarketAuctionEl, 0);
+        return;
+      }
+
+      // 1) 원가(KRW) = (구매가 * (환율 / 100)) + 배송비
+      const costKrw = (buyJpy * (rate100 / 100)) + shippingKrw;
+
+      // 2) 마진 반영 목표정산액
+      let targetPayout = costKrw;
+      if (marginType === 'percent') {
+        const marginRate = Math.min(marginVal / 100, 0.95);
+        targetPayout = costKrw / (1 - marginRate);
+      } else {
+        targetPayout = costKrw + marginVal;
+      }
+
+      // 3) 마켓 수수료 반영 판매가 = 목표정산액 / (1 - 수수료율) (10원 단위 올림)
+      setPriceText(priceCoupangEl, ceilToTen(targetPayout / (1 - MARKET_FEES.coupang)));
+      setPriceText(priceSmartstoreEl, ceilToTen(targetPayout / (1 - MARKET_FEES.smartstore)));
+      setPriceText(price11stEl, ceilToTen(targetPayout / (1 - MARKET_FEES.st11)));
+      setPriceText(priceGmarketAuctionEl, ceilToTen(targetPayout / (1 - MARKET_FEES.gmarketAuction)));
+    }
+
+    // 입력 포맷 및 실시간 계산 연결
+    buyPriceInput.addEventListener('input', () => {
+      formatCommaInput(buyPriceInput, false);
+      calculatePrices();
+    });
+
+    exchangeRateInput.addEventListener('input', () => {
+      formatCommaInput(exchangeRateInput, true);
+      calculatePrices();
+    });
+
+    shippingInput.addEventListener('input', () => {
+      const val = shippingInput.value.replace(/,/g, '').trim();
+      const matched = Array.from(shippingBtns).find(b => b.dataset.shipping === val);
+      setActiveShippingBtn(matched || shippingCustomBtn);
+      formatCommaInput(shippingInput, false);
+      calculatePrices();
+    });
+
+    marginInput.addEventListener('input', () => {
+      const isPercent = document.querySelector('input[name="marginType"]:checked').value === 'percent';
+      formatCommaInput(marginInput, isPercent);
+      calculatePrices();
+    });
 
     marginTypeInputs.forEach(input => {
       input.addEventListener('change', (e) => {
         marginUnit.textContent = e.target.value === 'percent' ? '%' : '원';
+        calculatePrices();
       });
     });
 
-    const shippingInput = document.getElementById('shippingFee');
+    // 배송비 퀵 버튼
     const shippingBtns = document.querySelectorAll('.shipping-btn');
     const shippingCustomBtn = document.getElementById('shippingCustomBtn');
 
@@ -171,22 +281,17 @@
           shippingInput.value = '';
           setActiveShippingBtn(shippingCustomBtn);
           shippingInput.focus();
+          calculatePrices();
           return;
         }
-        shippingInput.value = btn.dataset.shipping;
+        shippingInput.value = Number(btn.dataset.shipping).toLocaleString('ko-KR');
         setActiveShippingBtn(btn);
+        calculatePrices();
       });
     });
 
-    shippingInput.addEventListener('input', () => {
-      const val = shippingInput.value.trim();
-      const matched = Array.from(shippingBtns).find(b => b.dataset.shipping === val);
-      setActiveShippingBtn(matched || shippingCustomBtn);
-    });
-
-    // 실시간 환율 조회 후 버튼 자체에 환율 금액 표시 -> 버튼 클릭 시 exchangeRate 텍스트박스에 입력
+    // 실시간 환율 조회 후 버튼 자체에 환율 금액 표시 -> 버튼 클릭 시 exchangeRate 텍스트박스에 입력 및 재계산
     const applyRateBtn = document.getElementById('applyRateBtn');
-    const exchangeRateInput = document.getElementById('exchangeRate');
     let fetchedRate = '';
 
     async function fetchJpyPer100() {
@@ -224,9 +329,11 @@
     applyRateBtn.addEventListener('click', () => {
       if (!fetchedRate) return;
       exchangeRateInput.value = fetchedRate;
+      calculatePrices();
     });
 
     loadApiRate();
+    calculatePrices();
   </script>
 
 </body>

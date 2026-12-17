@@ -310,11 +310,31 @@
 
       <div class="border-t border-slate-200"></div>
 
-      <div class="space-y-2">
-        <div class="bg-slate-50 border border-slate-200 rounded-xl px-4 py-4 flex items-center justify-between">
-          <span class="text-sm font-bold text-slate-700">마진수익</span>
-          <span id="revMarginProfit" class="text-2xl font-bold text-blue-600">0원</span>
+      <div class="space-y-3">
+        <h3 class="text-sm font-semibold text-slate-500">마켓별 마진수익</h3>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div class="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-lg px-3.5 py-3">
+            <span class="text-xs font-semibold text-slate-700">쿠팡 <span class="font-normal text-slate-500">(10.8%)</span></span>
+            <span id="profitCoupang" class="text-sm font-bold text-slate-900">0원</span>
+          </div>
+
+          <div class="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-lg px-3.5 py-3">
+            <span class="text-xs font-semibold text-slate-700">스스 <span class="font-normal text-slate-500">(5.6%)</span></span>
+            <span id="profitSmartstore" class="text-sm font-bold text-slate-900">0원</span>
+          </div>
+
+          <div class="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-lg px-3.5 py-3">
+            <span class="text-xs font-semibold text-slate-700">11번가 <span class="font-normal text-slate-500">(13.0%)</span></span>
+            <span id="profit11st" class="text-sm font-bold text-slate-900">0원</span>
+          </div>
+
+          <div class="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-lg px-3.5 py-3">
+            <span class="text-xs font-semibold text-slate-700">EMS <span class="font-normal text-slate-500">(13.0%)</span></span>
+            <span id="profitEms" class="text-sm font-bold text-slate-900">0원</span>
+          </div>
         </div>
+
         <p id="revReverseWarning" class="hidden text-xs font-semibold text-red-600 px-1">
           역마진입니다. 마진,배송비 줄이거나 이제품 버리세요
         </p>
@@ -524,7 +544,7 @@
       });
     });
 
-    // 메뉴3: 역추적 계산기 (소싱 원화 금액 기준 % 마진 반영 -> 마진수익)
+    // 메뉴3: 역추적 계산기 (마켓별 수수료 반영 마진수익)
     const revSaleInput = document.getElementById('revSalePrice');
     const revSourceBuyJpyInput = document.getElementById('revSourceBuyJpy');
     const revMarginInput = document.getElementById('revMargin');
@@ -535,7 +555,11 @@
     const revShippingBtns = document.querySelectorAll('.rev-shipping-btn');
     const revShippingCustomBtn = document.getElementById('revShippingCustomBtn');
     const revRateInput = document.getElementById('revExchangeRate');
-    const revMarginProfitEl = document.getElementById('revMarginProfit');
+
+    const profitCoupangEl = document.getElementById('profitCoupang');
+    const profitSmartstoreEl = document.getElementById('profitSmartstore');
+    const profit11stEl = document.getElementById('profit11st');
+    const profitEmsEl = document.getElementById('profitEms');
     const revReverseWarningEl = document.getElementById('revReverseWarning');
 
     function setActiveRevShippingBtn(activeBtn) {
@@ -547,6 +571,15 @@
         activeBtn.classList.remove('bg-white', 'text-slate-700', 'border-slate-300', 'hover:bg-slate-50');
         activeBtn.classList.add('bg-blue-600', 'text-white', 'border-blue-600', 'hover:bg-blue-700');
       }
+    }
+
+    function setMarketProfit(el, profit) {
+      const rounded = Math.round(profit);
+      const isNegative = rounded < 0;
+      el.textContent = `${rounded.toLocaleString('ko-KR')}원`;
+      el.classList.toggle('text-red-600', isNegative);
+      el.classList.toggle('text-slate-900', !isNegative);
+      return isNegative;
     }
 
     function calculateReverseProfit() {
@@ -571,20 +604,23 @@
       }
 
       if (salePrice <= 0 && sourceBuyJpy <= 0 && shippingKrw <= 0) {
-        revMarginProfitEl.textContent = '0원';
-        revMarginProfitEl.classList.remove('text-red-600');
-        revMarginProfitEl.classList.add('text-blue-600');
+        setMarketProfit(profitCoupangEl, 0);
+        setMarketProfit(profitSmartstoreEl, 0);
+        setMarketProfit(profit11stEl, 0);
+        setMarketProfit(profitEmsEl, 0);
         revReverseWarningEl.classList.add('hidden');
         return;
       }
 
-      const profitKrw = Math.round(salePrice - sourceCostKrw - shippingKrw - targetMarginKrw);
-      const isNegative = profitKrw < 0;
+      const calcNet = (feeRate) => (salePrice * (1 - feeRate)) - sourceCostKrw - shippingKrw - targetMarginKrw;
 
-      revMarginProfitEl.textContent = `${profitKrw.toLocaleString('ko-KR')}원`;
-      revMarginProfitEl.classList.toggle('text-red-600', isNegative);
-      revMarginProfitEl.classList.toggle('text-blue-600', !isNegative);
-      revReverseWarningEl.classList.toggle('hidden', !isNegative);
+      const negCoupang = setMarketProfit(profitCoupangEl, calcNet(MARKET_FEES.coupang));
+      const negSmartstore = setMarketProfit(profitSmartstoreEl, calcNet(MARKET_FEES.smartstore));
+      const neg11st = setMarketProfit(profit11stEl, calcNet(MARKET_FEES.st11));
+      const negEms = setMarketProfit(profitEmsEl, calcNet(MARKET_FEES.ems));
+
+      const anyNegative = negCoupang || negSmartstore || neg11st || negEms;
+      revReverseWarningEl.classList.toggle('hidden', !anyNegative);
     }
 
     [revSaleInput, revSourceBuyJpyInput].forEach(inp => {

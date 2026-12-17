@@ -318,9 +318,14 @@
 
       <div class="border-t border-slate-200"></div>
 
-      <div class="bg-slate-50 border border-slate-200 rounded-xl px-4 py-4 flex items-center justify-between">
-        <span class="text-sm font-bold text-slate-700">최소매입가</span>
-        <span id="revMinBuyJpy" class="text-2xl font-bold text-blue-600">0엔</span>
+      <div class="space-y-2">
+        <div class="bg-slate-50 border border-slate-200 rounded-xl px-4 py-4 flex items-center justify-between">
+          <span class="text-sm font-bold text-slate-700">최소매입가</span>
+          <span id="revMinBuyJpy" class="text-2xl font-bold text-blue-600">0엔</span>
+        </div>
+        <p id="revReverseWarning" class="hidden text-xs font-semibold text-red-600 px-1">
+          경고 : 역마진입니다. 마진을 줄이거나 배송비(수영해서 갖고오거나) 이제품은 버리세요.
+        </p>
       </div>
     </section>
   </div>
@@ -526,6 +531,7 @@
     const revFeeInput = document.getElementById('revFeeRate');
     const revFeeBtns = document.querySelectorAll('.rev-fee-btn');
     const revMinBuyJpyEl = document.getElementById('revMinBuyJpy');
+    const revReverseWarningEl = document.getElementById('revReverseWarning');
 
     function setActiveRevShippingBtn(activeBtn) {
       revShippingBtns.forEach(btn => {
@@ -559,15 +565,23 @@
 
       if (salePrice <= 0 || rate100 <= 0) {
         revMinBuyJpyEl.textContent = '0엔';
+        revMinBuyJpyEl.classList.remove('text-red-600');
+        revMinBuyJpyEl.classList.add('text-blue-600');
+        revReverseWarningEl.classList.add('hidden');
         return;
       }
 
       const payoutKrw = salePrice * (1 - feeRate);
       const marginKrw = marginType === 'percent' ? salePrice * (marginVal / 100) : marginVal;
       const maxBuyKrw = payoutKrw - marginKrw - shippingKrw;
-      const minBuyJpy = maxBuyKrw > 0 ? Math.floor((maxBuyKrw / rate100) * 100) : 0;
+      const rawMinBuyJpy = (maxBuyKrw / rate100) * 100;
+      const isNegative = rawMinBuyJpy < 0;
+      const minBuyJpy = isNegative ? Math.ceil(rawMinBuyJpy) : Math.floor(rawMinBuyJpy);
 
       revMinBuyJpyEl.textContent = `${minBuyJpy.toLocaleString('ko-KR')}엔`;
+      revMinBuyJpyEl.classList.toggle('text-red-600', isNegative);
+      revMinBuyJpyEl.classList.toggle('text-blue-600', !isNegative);
+      revReverseWarningEl.classList.toggle('hidden', !isNegative);
     }
 
     revSaleInput.addEventListener('input', () => {

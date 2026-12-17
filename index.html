@@ -113,27 +113,47 @@
 
       <div class="grid grid-cols-2 gap-3">
         <!-- 쿠팡 -->
-        <div class="flex flex-col justify-between bg-slate-50 border border-slate-200 rounded-lg px-4 py-3 gap-1">
+        <div class="flex flex-col justify-between bg-slate-50 border border-slate-200 rounded-lg px-3.5 py-3 gap-1">
           <span class="text-sm font-semibold text-slate-700">쿠팡 <span class="text-xs font-normal text-slate-500">(10.8%)</span></span>
-          <span id="priceCoupang" class="text-lg font-bold text-slate-900 text-right">0 <span class="text-sm font-normal text-slate-500">원</span></span>
+          <div class="text-right space-y-0.5">
+            <div id="priceCoupang" class="text-sm font-bold text-slate-900">0 <span class="text-xs font-normal text-slate-500">원</span></div>
+            <div id="taxCoupang" class="text-[11px] font-medium text-red-600 leading-tight">
+              +5%: 0원<br>부가세: 0원
+            </div>
+          </div>
         </div>
 
         <!-- 스마트스토어 -->
-        <div class="flex flex-col justify-between bg-slate-50 border border-slate-200 rounded-lg px-4 py-3 gap-1">
+        <div class="flex flex-col justify-between bg-slate-50 border border-slate-200 rounded-lg px-3.5 py-3 gap-1">
           <span class="text-sm font-semibold text-slate-700">스스 <span class="text-xs font-normal text-slate-500">(5.6%)</span></span>
-          <span id="priceSmartstore" class="text-lg font-bold text-slate-900 text-right">0 <span class="text-sm font-normal text-slate-500">원</span></span>
+          <div class="text-right space-y-0.5">
+            <div id="priceSmartstore" class="text-sm font-bold text-slate-900">0 <span class="text-xs font-normal text-slate-500">원</span></div>
+            <div id="taxSmartstore" class="text-[11px] font-medium text-red-600 leading-tight">
+              +5%: 0원<br>부가세: 0원
+            </div>
+          </div>
         </div>
 
         <!-- 11번가 -->
-        <div class="flex flex-col justify-between bg-slate-50 border border-slate-200 rounded-lg px-4 py-3 gap-1">
+        <div class="flex flex-col justify-between bg-slate-50 border border-slate-200 rounded-lg px-3.5 py-3 gap-1">
           <span class="text-sm font-semibold text-slate-700">11번가 <span class="text-xs font-normal text-slate-500">(13.0%)</span></span>
-          <span id="price11st" class="text-lg font-bold text-slate-900 text-right">0 <span class="text-sm font-normal text-slate-500">원</span></span>
+          <div class="text-right space-y-0.5">
+            <div id="price11st" class="text-sm font-bold text-slate-900">0 <span class="text-xs font-normal text-slate-500">원</span></div>
+            <div id="tax11st" class="text-[11px] font-medium text-red-600 leading-tight">
+              +5%: 0원<br>부가세: 0원
+            </div>
+          </div>
         </div>
 
         <!-- 지마켓/옥션 -->
-        <div class="flex flex-col justify-between bg-slate-50 border border-slate-200 rounded-lg px-4 py-3 gap-1">
+        <div class="flex flex-col justify-between bg-slate-50 border border-slate-200 rounded-lg px-3.5 py-3 gap-1">
           <span class="text-sm font-semibold text-slate-700">지마켓 / 옥션 <span class="text-xs font-normal text-slate-500">(13.0%)</span></span>
-          <span id="priceGmarketAuction" class="text-lg font-bold text-slate-900 text-right">0 <span class="text-sm font-normal text-slate-500">원</span></span>
+          <div class="text-right space-y-0.5">
+            <div id="priceGmarketAuction" class="text-sm font-bold text-slate-900">0 <span class="text-xs font-normal text-slate-500">원</span></div>
+            <div id="taxGmarketAuction" class="text-[11px] font-medium text-red-600 leading-tight">
+              +5%: 0원<br>부가세: 0원
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -152,6 +172,11 @@
     const priceSmartstoreEl = document.getElementById('priceSmartstore');
     const price11stEl = document.getElementById('price11st');
     const priceGmarketAuctionEl = document.getElementById('priceGmarketAuction');
+
+    const taxCoupangEl = document.getElementById('taxCoupang');
+    const taxSmartstoreEl = document.getElementById('taxSmartstore');
+    const tax11stEl = document.getElementById('tax11st');
+    const taxGmarketAuctionEl = document.getElementById('taxGmarketAuction');
 
     // 마켓별 수수료율
     const MARKET_FEES = {
@@ -183,14 +208,18 @@
       }
     }
 
-    function setPriceText(el, price) {
-      const formatted = Math.max(0, Math.round(price)).toLocaleString('ko-KR');
-      el.innerHTML = `${formatted} <span class="text-sm font-normal text-slate-500">원</span>`;
-    }
-
     function ceilToTen(val) {
       if (val <= 0) return 0;
       return Math.ceil(val / 10) * 10;
+    }
+
+    function setMarketResult(priceEl, taxEl, price) {
+      const basePrice = Math.max(0, Math.round(price));
+      const plus5Price = ceilToTen(basePrice * 1.05);
+      const vatPrice = Math.round(basePrice * 0.1);
+
+      priceEl.innerHTML = `${basePrice.toLocaleString('ko-KR')} <span class="text-xs font-normal text-slate-500">원</span>`;
+      taxEl.innerHTML = `+5%: ${plus5Price.toLocaleString('ko-KR')}원<br>부가세: ${vatPrice.toLocaleString('ko-KR')}원`;
     }
 
     function calculatePrices() {
@@ -202,10 +231,10 @@
 
       // 입력값이 모두 비어있거나 0일 때
       if (buyJpy <= 0 && shippingKrw <= 0) {
-        setPriceText(priceCoupangEl, 0);
-        setPriceText(priceSmartstoreEl, 0);
-        setPriceText(price11stEl, 0);
-        setPriceText(priceGmarketAuctionEl, 0);
+        setMarketResult(priceCoupangEl, taxCoupangEl, 0);
+        setMarketResult(priceSmartstoreEl, taxSmartstoreEl, 0);
+        setMarketResult(price11stEl, tax11stEl, 0);
+        setMarketResult(priceGmarketAuctionEl, taxGmarketAuctionEl, 0);
         return;
       }
 
@@ -222,10 +251,10 @@
       }
 
       // 3) 마켓 수수료 반영 판매가 = 목표정산액 / (1 - 수수료율) (10원 단위 올림)
-      setPriceText(priceCoupangEl, ceilToTen(targetPayout / (1 - MARKET_FEES.coupang)));
-      setPriceText(priceSmartstoreEl, ceilToTen(targetPayout / (1 - MARKET_FEES.smartstore)));
-      setPriceText(price11stEl, ceilToTen(targetPayout / (1 - MARKET_FEES.st11)));
-      setPriceText(priceGmarketAuctionEl, ceilToTen(targetPayout / (1 - MARKET_FEES.gmarketAuction)));
+      setMarketResult(priceCoupangEl, taxCoupangEl, ceilToTen(targetPayout / (1 - MARKET_FEES.coupang)));
+      setMarketResult(priceSmartstoreEl, taxSmartstoreEl, ceilToTen(targetPayout / (1 - MARKET_FEES.smartstore)));
+      setMarketResult(price11stEl, tax11stEl, ceilToTen(targetPayout / (1 - MARKET_FEES.st11)));
+      setMarketResult(priceGmarketAuctionEl, taxGmarketAuctionEl, ceilToTen(targetPayout / (1 - MARKET_FEES.gmarketAuction)));
     }
 
     // 입력 포맷 및 실시간 계산 연결

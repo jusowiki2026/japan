@@ -11,17 +11,17 @@
   <div class="w-full max-w-md bg-white rounded-2xl shadow-lg p-6 space-y-6">
     <!-- 상단 메뉴 -->
     <nav aria-label="계산기 메뉴" class="grid grid-cols-3 gap-1.5 bg-slate-100 p-1.5 rounded-xl border border-slate-200">
-      <button type="button" data-menu="cut"
-        class="menu-tab py-2 px-2 text-xs font-bold rounded-lg transition-colors text-slate-600 hover:bg-white hover:text-slate-900">
-        메뉴1. 판매가 차감
+      <button type="button" data-menu="cut" aria-label="판매가 차감 계산기"
+        class="menu-tab py-2.5 px-2 text-xs font-bold rounded-lg transition-colors text-slate-600 hover:bg-white hover:text-slate-900">
+        &nbsp;
       </button>
-      <button type="button" data-menu="margin"
-        class="menu-tab py-2 px-2 text-xs font-bold rounded-lg transition-colors text-slate-600 hover:bg-white hover:text-slate-900">
-        메뉴2. 기본 마진
+      <button type="button" data-menu="margin" aria-label="기본 구매대행 마진 계산기"
+        class="menu-tab py-2.5 px-2 text-xs font-bold rounded-lg transition-colors text-slate-600 hover:bg-white hover:text-slate-900">
+        &nbsp;
       </button>
-      <button type="button" data-menu="reverse"
-        class="menu-tab py-2 px-2 text-xs font-bold rounded-lg transition-colors bg-blue-600 text-white shadow-sm">
-        메뉴3. 역추적
+      <button type="button" data-menu="reverse" aria-label="최소 매입가 역추적 계산기"
+        class="menu-tab py-2.5 px-2 text-xs font-bold rounded-lg transition-colors bg-blue-600 text-white shadow-sm">
+        &nbsp;
       </button>
     </nav>
 
@@ -210,7 +210,7 @@
 
       <div class="space-y-4">
         <div>
-          <label for="revSalePrice" class="block text-sm font-semibold text-slate-700 mb-1">판매가 (원)</label>
+          <label for="revSalePrice" class="block text-sm font-semibold text-slate-700 mb-1">타 판매자의 판매가격</label>
           <div class="relative">
             <input type="text" id="revSalePrice" placeholder="0"
               class="w-full px-4 py-2.5 pr-10 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-right font-medium text-slate-800">
@@ -466,230 +466,3 @@
       const costKrw = (buyJpy * (rate100 / 100)) + shippingKrw;
       let targetPayout = costKrw;
       if (marginType === 'percent') {
-        const marginRate = Math.min(marginVal / 100, 0.95);
-        targetPayout = costKrw / (1 - marginRate);
-      } else {
-        targetPayout = costKrw + marginVal;
-      }
-
-      setSalePrice(saleCoupangEl, ceilToTen(targetPayout / (1 - MARKET_FEES.coupang)));
-      setSalePrice(saleSmartstoreEl, ceilToTen(targetPayout / (1 - MARKET_FEES.smartstore)));
-      setSalePrice(sale11stEl, ceilToTen(targetPayout / (1 - MARKET_FEES.st11)));
-      setSalePrice(saleEmsEl, ceilToTen(targetPayout / (1 - MARKET_FEES.ems)));
-    }
-
-    buyPriceInput.addEventListener('input', () => {
-      formatCommaInput(buyPriceInput, false);
-      calculatePrices();
-    });
-    exchangeRateInput.addEventListener('input', () => {
-      formatCommaInput(exchangeRateInput, true);
-      calculatePrices();
-    });
-    shippingInput.addEventListener('input', () => {
-      const val = shippingInput.value.replace(/,/g, '').trim();
-      const matched = Array.from(shippingBtns).find(b => b.dataset.shipping === val);
-      setActiveShippingBtn(matched || shippingCustomBtn);
-      formatCommaInput(shippingInput, false);
-      calculatePrices();
-    });
-    marginInput.addEventListener('input', () => {
-      const isPercent = document.querySelector('input[name="marginType"]:checked').value === 'percent';
-      formatCommaInput(marginInput, isPercent);
-      calculatePrices();
-    });
-    marginTypeInputs.forEach(input => {
-      input.addEventListener('change', (e) => {
-        marginUnit.textContent = e.target.value === 'percent' ? '%' : '원';
-        calculatePrices();
-      });
-    });
-    shippingBtns.forEach(btn => {
-      btn.addEventListener('click', () => {
-        if (btn === shippingCustomBtn) {
-          shippingInput.value = '';
-          setActiveShippingBtn(shippingCustomBtn);
-          shippingInput.focus();
-          calculatePrices();
-          return;
-        }
-        shippingInput.value = Number(btn.dataset.shipping).toLocaleString('ko-KR');
-        setActiveShippingBtn(btn);
-        calculatePrices();
-      });
-    });
-
-    // 메뉴3: 최소 매입가 엔화 계산기
-    const revSaleInput = document.getElementById('revSalePrice');
-    const revMarginInput = document.getElementById('revMargin');
-    const revMarginTypeInputs = document.querySelectorAll('input[name="revMarginType"]');
-    const revMarginUnit = document.getElementById('revMarginUnit');
-    const revShippingInput = document.getElementById('revShippingFee');
-    const revShippingBtns = document.querySelectorAll('.rev-shipping-btn');
-    const revShippingCustomBtn = document.getElementById('revShippingCustomBtn');
-    const revRateInput = document.getElementById('revExchangeRate');
-    const revFeeInput = document.getElementById('revFeeRate');
-    const revFeeBtns = document.querySelectorAll('.rev-fee-btn');
-    const revMinBuyJpyEl = document.getElementById('revMinBuyJpy');
-    const revReverseWarningEl = document.getElementById('revReverseWarning');
-
-    function setActiveRevShippingBtn(activeBtn) {
-      revShippingBtns.forEach(btn => {
-        btn.classList.remove('bg-blue-600', 'text-white', 'border-blue-600', 'hover:bg-blue-700');
-        btn.classList.add('bg-white', 'text-slate-700', 'border-slate-300', 'hover:bg-slate-50');
-      });
-      if (activeBtn) {
-        activeBtn.classList.remove('bg-white', 'text-slate-700', 'border-slate-300', 'hover:bg-slate-50');
-        activeBtn.classList.add('bg-blue-600', 'text-white', 'border-blue-600', 'hover:bg-blue-700');
-      }
-    }
-
-    function setActiveFeeBtn(activeBtn) {
-      revFeeBtns.forEach(btn => {
-        btn.classList.remove('bg-blue-600', 'text-white', 'border-blue-600');
-        btn.classList.add('bg-white', 'text-slate-700', 'border-slate-300', 'hover:bg-slate-50');
-      });
-      if (activeBtn) {
-        activeBtn.classList.remove('bg-white', 'text-slate-700', 'border-slate-300', 'hover:bg-slate-50');
-        activeBtn.classList.add('bg-blue-600', 'text-white', 'border-blue-600');
-      }
-    }
-
-    function calculateReverseMinBuy() {
-      const salePrice = parseNum(revSaleInput.value);
-      const marginVal = parseNum(revMarginInput.value);
-      const marginType = document.querySelector('input[name="revMarginType"]:checked').value;
-      const shippingKrw = parseNum(revShippingInput.value);
-      const rate100 = parseNum(revRateInput.value);
-      const feeRate = Math.min(Math.max(parseNum(revFeeInput.value) / 100, 0), 0.99);
-
-      if (salePrice <= 0 || rate100 <= 0) {
-        revMinBuyJpyEl.textContent = '0엔';
-        revMinBuyJpyEl.classList.remove('text-red-600');
-        revMinBuyJpyEl.classList.add('text-blue-600');
-        revReverseWarningEl.classList.add('hidden');
-        return;
-      }
-
-      const payoutKrw = salePrice * (1 - feeRate);
-      const marginKrw = marginType === 'percent' ? salePrice * (marginVal / 100) : marginVal;
-      const maxBuyKrw = payoutKrw - marginKrw - shippingKrw;
-      const rawMinBuyJpy = (maxBuyKrw / rate100) * 100;
-      const isNegative = rawMinBuyJpy < 0;
-      const minBuyJpy = isNegative ? Math.ceil(rawMinBuyJpy) : Math.floor(rawMinBuyJpy);
-
-      revMinBuyJpyEl.textContent = `${minBuyJpy.toLocaleString('ko-KR')}엔`;
-      revMinBuyJpyEl.classList.toggle('text-red-600', isNegative);
-      revMinBuyJpyEl.classList.toggle('text-blue-600', !isNegative);
-      revReverseWarningEl.classList.toggle('hidden', !isNegative);
-    }
-
-    revSaleInput.addEventListener('input', () => {
-      formatCommaInput(revSaleInput, false);
-      calculateReverseMinBuy();
-    });
-    revMarginInput.addEventListener('input', () => {
-      const isPercent = document.querySelector('input[name="revMarginType"]:checked').value === 'percent';
-      formatCommaInput(revMarginInput, isPercent);
-      calculateReverseMinBuy();
-    });
-    revMarginTypeInputs.forEach(input => {
-      input.addEventListener('change', (e) => {
-        revMarginUnit.textContent = e.target.value === 'percent' ? '%' : '원';
-        calculateReverseMinBuy();
-      });
-    });
-    revShippingInput.addEventListener('input', () => {
-      const val = revShippingInput.value.replace(/,/g, '').trim();
-      const matched = Array.from(revShippingBtns).find(b => b.dataset.shipping === val);
-      setActiveRevShippingBtn(matched || revShippingCustomBtn);
-      formatCommaInput(revShippingInput, false);
-      calculateReverseMinBuy();
-    });
-    revShippingBtns.forEach(btn => {
-      btn.addEventListener('click', () => {
-        if (btn === revShippingCustomBtn) {
-          revShippingInput.value = '';
-          setActiveRevShippingBtn(revShippingCustomBtn);
-          revShippingInput.focus();
-          calculateReverseMinBuy();
-          return;
-        }
-        revShippingInput.value = Number(btn.dataset.shipping).toLocaleString('ko-KR');
-        setActiveRevShippingBtn(btn);
-        calculateReverseMinBuy();
-      });
-    });
-    [revRateInput, revFeeInput].forEach(inp => {
-      inp.addEventListener('input', () => {
-        formatCommaInput(inp, true);
-        if (inp === revFeeInput) {
-          const matched = Array.from(revFeeBtns).find(b => parseFloat(b.dataset.fee) === parseNum(revFeeInput.value));
-          setActiveFeeBtn(matched || null);
-        }
-        calculateReverseMinBuy();
-      });
-    });
-    revFeeBtns.forEach(btn => {
-      btn.addEventListener('click', () => {
-        revFeeInput.value = btn.dataset.fee;
-        setActiveFeeBtn(btn);
-        calculateReverseMinBuy();
-      });
-    });
-
-    // 실시간 환율 조회 및 전체 메뉴 반영 버튼
-    async function fetchJpyPer100() {
-      try {
-        const res = await fetch('https://api.frankfurter.dev/v2/rate/jpy/krw');
-        if (res.ok) {
-          const data = await res.json();
-          if (data && typeof data.rate === 'number') {
-            return (data.rate * 100).toFixed(2);
-          }
-        }
-      } catch (_) {}
-
-      const res2 = await fetch('https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/jpy.json');
-      if (!res2.ok) throw new Error('fetch failed');
-      const data2 = await res2.json();
-      if (data2 && data2.jpy && typeof data2.jpy.krw === 'number') {
-        return (data2.jpy.krw * 100).toFixed(2);
-      }
-
-      throw new Error('invalid payload');
-    }
-
-    async function loadApiRate() {
-      applyRateBtns.forEach(btn => { btn.textContent = '불러오는 중...'; });
-      try {
-        fetchedRate = await fetchJpyPer100();
-        applyRateBtns.forEach(btn => { btn.textContent = `${fetchedRate}원`; });
-      } catch (e) {
-        fetchedRate = '';
-        applyRateBtns.forEach(btn => { btn.textContent = '조회 실패'; });
-      }
-    }
-
-    applyRateBtns.forEach(btn => {
-      btn.addEventListener('click', () => {
-        if (!fetchedRate) return;
-        const panel = btn.closest('.menu-panel');
-        const rateInput = panel ? panel.querySelector('.rate-input') : null;
-        if (!rateInput) return;
-        rateInput.value = fetchedRate;
-        calculateCut();
-        calculatePrices();
-        calculateReverseMinBuy();
-      });
-    });
-
-    setActiveMenu('reverse');
-    loadApiRate();
-    calculateCut();
-    calculatePrices();
-    calculateReverseMinBuy();
-  </script>
-
-</body>
-</html>

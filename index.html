@@ -233,6 +233,27 @@
         </div>
 
         <div>
+          <div class="flex items-center justify-between mb-1">
+            <label for="revMargin" class="text-sm font-semibold text-slate-700">마진</label>
+            <div class="inline-flex rounded-md border border-slate-300 overflow-hidden text-xs font-semibold">
+              <label class="cursor-pointer">
+                <input type="radio" name="revMarginType" value="percent" class="peer sr-only" checked>
+                <span class="block px-3 py-1 bg-white text-slate-600 peer-checked:bg-blue-600 peer-checked:text-white transition-colors">%</span>
+              </label>
+              <label class="cursor-pointer border-l border-slate-300">
+                <input type="radio" name="revMarginType" value="amount" class="peer sr-only">
+                <span class="block px-3 py-1 bg-white text-slate-600 peer-checked:bg-blue-600 peer-checked:text-white transition-colors">원</span>
+              </label>
+            </div>
+          </div>
+          <div class="relative">
+            <input type="text" id="revMargin" placeholder="0"
+              class="w-full px-4 py-2.5 pr-10 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-right font-medium text-slate-800">
+            <span id="revMarginUnit" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 text-sm">%</span>
+          </div>
+        </div>
+
+        <div>
           <div class="flex items-center justify-between gap-2 mb-1">
             <label for="revShippingFee" class="text-sm font-semibold text-slate-700 shrink-0">배송비</label>
             <div class="flex flex-wrap justify-end gap-1">
@@ -500,9 +521,12 @@
       });
     });
 
-    // 메뉴3: 역추적 계산기 (타 판매가 - 소싱 매입원가 - 배송비 = 마진수익)
+    // 메뉴3: 역추적 계산기 (타 판매가 - 소싱 매입원가 - 배송비 - 목표마진 = 마진수익)
     const revSaleInput = document.getElementById('revSalePrice');
     const revSourceBuyJpyInput = document.getElementById('revSourceBuyJpy');
+    const revMarginInput = document.getElementById('revMargin');
+    const revMarginTypeInputs = document.querySelectorAll('input[name="revMarginType"]');
+    const revMarginUnit = document.getElementById('revMarginUnit');
     const revShippingInput = document.getElementById('revShippingFee');
     const revShippingBtns = document.querySelectorAll('.rev-shipping-btn');
     const revShippingCustomBtn = document.getElementById('revShippingCustomBtn');
@@ -524,6 +548,8 @@
     function calculateReverseProfit() {
       const salePrice = parseNum(revSaleInput.value);
       const sourceBuyJpy = parseNum(revSourceBuyJpyInput.value);
+      const marginVal = parseNum(revMarginInput.value);
+      const marginType = document.querySelector('input[name="revMarginType"]:checked').value;
       const shippingKrw = parseNum(revShippingInput.value);
       const rate100 = parseNum(revRateInput.value);
 
@@ -536,7 +562,8 @@
       }
 
       const sourceCostKrw = sourceBuyJpy * (rate100 / 100);
-      const profitKrw = Math.round(salePrice - sourceCostKrw - shippingKrw);
+      const targetMarginKrw = marginType === 'percent' ? salePrice * (marginVal / 100) : marginVal;
+      const profitKrw = Math.round(salePrice - sourceCostKrw - shippingKrw - targetMarginKrw);
       const isNegative = profitKrw < 0;
 
       revMarginProfitEl.textContent = `${profitKrw.toLocaleString('ko-KR')}원`;
@@ -548,6 +575,17 @@
     [revSaleInput, revSourceBuyJpyInput].forEach(inp => {
       inp.addEventListener('input', () => {
         formatCommaInput(inp, false);
+        calculateReverseProfit();
+      });
+    });
+    revMarginInput.addEventListener('input', () => {
+      const isPercent = document.querySelector('input[name="revMarginType"]:checked').value === 'percent';
+      formatCommaInput(revMarginInput, isPercent);
+      calculateReverseProfit();
+    });
+    revMarginTypeInputs.forEach(input => {
+      input.addEventListener('change', (e) => {
+        revMarginUnit.textContent = e.target.value === 'percent' ? '%' : '원';
         calculateReverseProfit();
       });
     });

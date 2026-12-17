@@ -151,9 +151,12 @@
         </div>
 
         <div>
-          <div class="flex items-center justify-between mb-1">
-            <label for="margin" class="text-sm font-semibold text-slate-700">마진</label>
-            <div class="inline-flex rounded-md border border-slate-300 overflow-hidden text-xs font-semibold">
+          <div class="flex items-center justify-between gap-2 mb-1">
+            <div class="flex items-center gap-2 min-w-0">
+              <label for="margin" class="text-sm font-semibold text-slate-700 shrink-0">마진</label>
+              <span id="marginKrwPreview" class="text-xs font-semibold text-blue-600 truncate">0원</span>
+            </div>
+            <div class="inline-flex rounded-md border border-slate-300 overflow-hidden text-xs font-semibold shrink-0">
               <label class="cursor-pointer">
                 <input type="radio" name="marginType" value="percent" class="peer sr-only" checked>
                 <span class="block px-3 py-1 bg-white text-slate-600 peer-checked:bg-blue-600 peer-checked:text-white transition-colors">%</span>
@@ -425,6 +428,7 @@
     const marginInput = document.getElementById('margin');
     const marginTypeInputs = document.querySelectorAll('input[name="marginType"]');
     const marginUnit = document.getElementById('marginUnit');
+    const marginKrwPreview = document.getElementById('marginKrwPreview');
     const shippingBtns = document.querySelectorAll('.shipping-btn');
     const shippingCustomBtn = document.getElementById('shippingCustomBtn');
 
@@ -455,21 +459,29 @@
       const marginVal = parseNum(marginInput.value);
       const marginType = document.querySelector('input[name="marginType"]:checked').value;
 
+      const costKrw = (buyJpy * (rate100 / 100)) + shippingKrw;
+      let targetPayout = costKrw;
+      let marginKrw = 0;
+
+      if (marginType === 'percent') {
+        const marginRate = Math.min(marginVal / 100, 0.95);
+        targetPayout = costKrw / (1 - marginRate);
+        marginKrw = Math.max(0, Math.round(targetPayout - costKrw));
+        marginKrwPreview.textContent = `${marginKrw.toLocaleString('ko-KR')}원`;
+        marginKrwPreview.classList.remove('hidden');
+      } else {
+        marginKrw = Math.max(0, Math.round(marginVal));
+        targetPayout = costKrw + marginKrw;
+        marginKrwPreview.textContent = '';
+        marginKrwPreview.classList.add('hidden');
+      }
+
       if (buyJpy <= 0 && shippingKrw <= 0) {
         setSalePrice(saleCoupangEl, 0);
         setSalePrice(saleSmartstoreEl, 0);
         setSalePrice(sale11stEl, 0);
         setSalePrice(saleEmsEl, 0);
         return;
-      }
-
-      const costKrw = (buyJpy * (rate100 / 100)) + shippingKrw;
-      let targetPayout = costKrw;
-      if (marginType === 'percent') {
-        const marginRate = Math.min(marginVal / 100, 0.95);
-        targetPayout = costKrw / (1 - marginRate);
-      } else {
-        targetPayout = costKrw + marginVal;
       }
 
       setSalePrice(saleCoupangEl, ceilToTen(targetPayout / (1 - MARKET_FEES.coupang)));
@@ -500,7 +512,12 @@
     });
     marginTypeInputs.forEach(input => {
       input.addEventListener('change', (e) => {
-        marginUnit.textContent = e.target.value === 'percent' ? '%' : '원';
+        if (e.target.value === 'percent') {
+          marginUnit.textContent = '%';
+        } else {
+          marginUnit.textContent = '원';
+          marginInput.value = '0';
+        }
         calculatePrices();
       });
     });

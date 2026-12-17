@@ -217,17 +217,20 @@
       return Math.ceil(val / 10) * 10;
     }
 
-    function updateMarketCard(saleEl, detailEl, salePrice, costKrw, consumerTaxJpy) {
+    function updateMarketCard(saleEl, detailEl, salePrice, costKrw, feeRate, consumerTaxJpy) {
       const roundedSale = Math.max(0, Math.round(salePrice));
-      // 부가세(10%) 제외: 판매가에서 부가세(판매가 ÷ 1.1 × 0.1)를 제외한 공급가액 기준 마진 계산
-      const supplyPrice = roundedSale / 1.1;
-      const marketMarginKrw = Math.round(supplyPrice - costKrw);
-      const marginRate = roundedSale > 0 ? ((marketMarginKrw / roundedSale) * 100).toFixed(1) : '0.0';
+      // 실제 정산액에서 원가를 뺀 세전 마진
+      const payoutKrw = roundedSale * (1 - feeRate);
+      const grossMarginKrw = payoutKrw - costKrw;
+      // 구매대행 부가세: 실제 마진(세전 마진 > 0 기준)의 10%
+      const vatOnMarginKrw = grossMarginKrw > 0 ? grossMarginKrw * 0.1 : 0;
+      const netMarginKrw = Math.round(grossMarginKrw - vatOnMarginKrw);
+      const marginRate = roundedSale > 0 ? ((netMarginKrw / roundedSale) * 100).toFixed(1) : '0.0';
 
       saleEl.textContent = `${roundedSale.toLocaleString('ko-KR')}원`;
       detailEl.innerHTML = `
         <div>소비세 (5%) : ${Math.round(consumerTaxJpy).toLocaleString('ko-KR')}엔</div>
-        <div>마켓 마진(VAT제외): ${marketMarginKrw.toLocaleString('ko-KR')}원 (${marginRate}%)</div>
+        <div>마켓 마진(VAT제외): ${netMarginKrw.toLocaleString('ko-KR')}원 (${marginRate}%)</div>
       `;
     }
 
@@ -245,10 +248,10 @@
       const costKrw = (buyJpy * (rate100 / 100)) + shippingKrw;
 
       if (buyJpy <= 0 && shippingKrw <= 0) {
-        updateMarketCard(saleCoupangEl, detailCoupangEl, 0, 0, 0);
-        updateMarketCard(saleSmartstoreEl, detailSmartstoreEl, 0, 0, 0);
-        updateMarketCard(sale11stEl, detail11stEl, 0, 0, 0);
-        updateMarketCard(saleEmsEl, detailEmsEl, 0, 0, 0);
+        updateMarketCard(saleCoupangEl, detailCoupangEl, 0, 0, MARKET_FEES.coupang, 0);
+        updateMarketCard(saleSmartstoreEl, detailSmartstoreEl, 0, 0, MARKET_FEES.smartstore, 0);
+        updateMarketCard(sale11stEl, detail11stEl, 0, 0, MARKET_FEES.st11, 0);
+        updateMarketCard(saleEmsEl, detailEmsEl, 0, 0, MARKET_FEES.ems, 0);
         return;
       }
 
@@ -265,22 +268,22 @@
       updateMarketCard(
         saleCoupangEl, detailCoupangEl,
         ceilToTen(targetPayout / (1 - MARKET_FEES.coupang)),
-        costKrw, consumerTaxJpy
+        costKrw, MARKET_FEES.coupang, consumerTaxJpy
       );
       updateMarketCard(
         saleSmartstoreEl, detailSmartstoreEl,
         ceilToTen(targetPayout / (1 - MARKET_FEES.smartstore)),
-        costKrw, consumerTaxJpy
+        costKrw, MARKET_FEES.smartstore, consumerTaxJpy
       );
       updateMarketCard(
         sale11stEl, detail11stEl,
         ceilToTen(targetPayout / (1 - MARKET_FEES.st11)),
-        costKrw, consumerTaxJpy
+        costKrw, MARKET_FEES.st11, consumerTaxJpy
       );
       updateMarketCard(
         saleEmsEl, detailEmsEl,
         ceilToTen(targetPayout / (1 - MARKET_FEES.ems)),
-        costKrw, consumerTaxJpy
+        costKrw, MARKET_FEES.ems, consumerTaxJpy
       );
     }
 

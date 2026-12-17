@@ -306,6 +306,39 @@
             <span class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 text-sm">원</span>
           </div>
         </div>
+
+        <div class="bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <span id="revCompareMarketLabel" class="text-xs font-bold text-slate-700">타 판매자 vs 내 예상판매금액 (쿠팡)</span>
+            <div class="flex flex-wrap justify-end gap-1">
+              <button type="button" data-market="coupang"
+                class="rev-market-btn px-2 py-0.5 text-xs font-semibold rounded-md border border-blue-600 bg-blue-600 text-white transition-colors">
+                쿠팡
+              </button>
+              <button type="button" data-market="smartstore"
+                class="rev-market-btn px-2 py-0.5 text-xs font-semibold rounded-md border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 transition-colors">
+                스스
+              </button>
+              <button type="button" data-market="st11"
+                class="rev-market-btn px-2 py-0.5 text-xs font-semibold rounded-md border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 transition-colors">
+                11번가
+              </button>
+              <button type="button" data-market="ems"
+                class="rev-market-btn px-2 py-0.5 text-xs font-semibold rounded-md border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 transition-colors">
+                EMS
+              </button>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between gap-2 pt-0.5">
+            <div class="text-sm font-bold">
+              <span id="revCompareOtherPrice" class="text-slate-700">0원</span>
+              <span class="text-slate-400 mx-1">vs</span>
+              <span id="revCompareMyPrice" class="text-slate-900">0원</span>
+            </div>
+            <span id="revCompareDiff" class="text-sm font-bold text-blue-600">0원</span>
+          </div>
+        </div>
       </div>
 
       <div class="border-t border-slate-200"></div>
@@ -348,6 +381,13 @@
       smartstore: 0.056,
       st11: 0.130,
       ems: 0.130
+    };
+
+    const MARKET_NAMES = {
+      coupang: '쿠팡',
+      smartstore: '스스',
+      st11: '11번가',
+      ems: 'EMS'
     };
 
     let fetchedRate = '';
@@ -544,7 +584,7 @@
       });
     });
 
-    // 메뉴3: 역추적 계산기 (마켓별 수수료 반영 마진수익)
+    // 메뉴3: 역추적 계산기 (마켓별 수수료 반영 예상판매가/차액 & 마진수익)
     const revSaleInput = document.getElementById('revSalePrice');
     const revSourceBuyJpyInput = document.getElementById('revSourceBuyJpy');
     const revMarginInput = document.getElementById('revMargin');
@@ -555,12 +595,19 @@
     const revShippingBtns = document.querySelectorAll('.rev-shipping-btn');
     const revShippingCustomBtn = document.getElementById('revShippingCustomBtn');
     const revRateInput = document.getElementById('revExchangeRate');
+    const revMarketBtns = document.querySelectorAll('.rev-market-btn');
+    const revCompareMarketLabelEl = document.getElementById('revCompareMarketLabel');
+    const revCompareOtherPriceEl = document.getElementById('revCompareOtherPrice');
+    const revCompareMyPriceEl = document.getElementById('revCompareMyPrice');
+    const revCompareDiffEl = document.getElementById('revCompareDiff');
 
     const profitCoupangEl = document.getElementById('profitCoupang');
     const profitSmartstoreEl = document.getElementById('profitSmartstore');
     const profit11stEl = document.getElementById('profit11st');
     const profitEmsEl = document.getElementById('profitEms');
     const revReverseWarningEl = document.getElementById('revReverseWarning');
+
+    let selectedRevMarket = 'coupang';
 
     function setActiveRevShippingBtn(activeBtn) {
       revShippingBtns.forEach(btn => {
@@ -573,6 +620,21 @@
       }
     }
 
+    function setActiveRevMarketBtn(marketKey) {
+      selectedRevMarket = marketKey;
+      revMarketBtns.forEach(btn => {
+        const isSelected = btn.dataset.market === marketKey;
+        btn.classList.toggle('bg-blue-600', isSelected);
+        btn.classList.toggle('text-white', isSelected);
+        btn.classList.toggle('border-blue-600', isSelected);
+        btn.classList.toggle('bg-white', !isSelected);
+        btn.classList.toggle('text-slate-700', !isSelected);
+        btn.classList.toggle('border-slate-300', !isSelected);
+        btn.classList.toggle('hover:bg-slate-50', !isSelected);
+      });
+      revCompareMarketLabelEl.textContent = `타 판매자 vs 내 예상판매금액 (${MARKET_NAMES[marketKey]})`;
+    }
+
     function setMarketProfit(el, profit) {
       const rounded = Math.round(profit);
       const isNegative = rounded < 0;
@@ -583,14 +645,15 @@
     }
 
     function calculateReverseProfit() {
-      const salePrice = parseNum(revSaleInput.value);
+      const salePrice = Math.max(0, Math.round(parseNum(revSaleInput.value)));
       const sourceBuyJpy = parseNum(revSourceBuyJpyInput.value);
       const marginVal = parseNum(revMarginInput.value);
       const marginType = document.querySelector('input[name="revMarginType"]:checked').value;
       const shippingKrw = parseNum(revShippingInput.value);
-      const rate100 = parseNum(revRateInput.value);
+      const inputRate100 = parseNum(revRateInput.value);
+      const effectiveRate100 = inputRate100 > 0 ? inputRate100 : 900;
 
-      const sourceCostKrw = sourceBuyJpy * (rate100 / 100);
+      const sourceCostKrw = sourceBuyJpy * (effectiveRate100 / 100);
       let targetMarginKrw = 0;
 
       if (marginType === 'percent') {
@@ -603,7 +666,28 @@
         revMarginKrwPreview.classList.add('hidden');
       }
 
-      if (salePrice <= 0 && sourceBuyJpy <= 0 && shippingKrw <= 0) {
+      const hasCostInput = sourceBuyJpy > 0 || shippingKrw > 0 || targetMarginKrw > 0;
+      const targetPayout = sourceCostKrw + shippingKrw + targetMarginKrw;
+      const selectedFee = MARKET_FEES[selectedRevMarket] ?? MARKET_FEES.coupang;
+      const myExpectedSalePrice = hasCostInput ? ceilToTen(targetPayout / (1 - selectedFee)) : 0;
+
+      revCompareOtherPriceEl.textContent = `${salePrice.toLocaleString('ko-KR')}원`;
+      revCompareMyPriceEl.textContent = `${myExpectedSalePrice.toLocaleString('ko-KR')}원`;
+
+      if (salePrice <= 0 && !hasCostInput) {
+        revCompareDiffEl.textContent = '0원';
+        revCompareDiffEl.classList.remove('text-red-600');
+        revCompareDiffEl.classList.add('text-blue-600');
+      } else {
+        const diffPrice = salePrice - myExpectedSalePrice;
+        const isNegativeDiff = diffPrice < 0;
+        const sign = diffPrice > 0 ? '+' : '';
+        revCompareDiffEl.textContent = `(${sign}${diffPrice.toLocaleString('ko-KR')}원)`;
+        revCompareDiffEl.classList.toggle('text-red-600', isNegativeDiff);
+        revCompareDiffEl.classList.toggle('text-blue-600', !isNegativeDiff);
+      }
+
+      if (salePrice <= 0 && !hasCostInput) {
         setMarketProfit(profitCoupangEl, 0);
         setMarketProfit(profitSmartstoreEl, 0);
         setMarketProfit(profit11stEl, 0);
@@ -622,6 +706,13 @@
       const anyNegative = negCoupang || negSmartstore || neg11st || negEms;
       revReverseWarningEl.classList.toggle('hidden', !anyNegative);
     }
+
+    revMarketBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        setActiveRevMarketBtn(btn.dataset.market);
+        calculateReverseProfit();
+      });
+    });
 
     [revSaleInput, revSourceBuyJpyInput].forEach(inp => {
       inp.addEventListener('input', () => {
@@ -718,6 +809,7 @@
     });
 
     setActiveMenu('margin');
+    setActiveRevMarketBtn('coupang');
     loadApiRate();
     calculateCut();
     calculatePrices();

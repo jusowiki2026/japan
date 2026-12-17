@@ -524,7 +524,7 @@
       });
     });
 
-    // 메뉴3: 역추적 계산기 (타 판매가 - 소싱 매입원가 - 배송비 - 목표마진 = 마진수익)
+    // 메뉴3: 역추적 계산기 (소싱 원화 금액 기준 % 마진 반영 -> 마진수익)
     const revSaleInput = document.getElementById('revSalePrice');
     const revSourceBuyJpyInput = document.getElementById('revSourceBuyJpy');
     const revMarginInput = document.getElementById('revMargin');
@@ -561,7 +561,7 @@
       let targetMarginKrw = 0;
 
       if (marginType === 'percent') {
-        targetMarginKrw = Math.max(0, Math.round(salePrice * (marginVal / 100)));
+        targetMarginKrw = Math.max(0, Math.round(sourceCostKrw * (marginVal / 100)));
         revMarginKrwPreview.textContent = `${targetMarginKrw.toLocaleString('ko-KR')}원`;
         revMarginKrwPreview.classList.remove('hidden');
       } else {

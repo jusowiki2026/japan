@@ -10,16 +10,13 @@
 
   <div class="w-full max-w-5xl grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
 
-    <!-- 왼쪽 계산기 (기존) -->
+    <!-- 왼쪽 계산기: 마켓별 판매가격 계산기 -->
     <div class="calc-card w-full bg-white rounded-2xl shadow-lg p-6 space-y-6">
-      <!-- 헤더 -->
       <div class="text-center border-b border-slate-200 pb-4">
         <h1 class="text-xl font-bold text-slate-800">일본구매대행 마진 계산기</h1>
       </div>
 
-      <!-- 입력 영역 -->
       <div class="space-y-4">
-        <!-- 구매가 -->
         <div>
           <label class="block text-sm font-semibold text-slate-700 mb-1">구매가 (엔)</label>
           <div class="relative">
@@ -29,7 +26,6 @@
           </div>
         </div>
 
-        <!-- 환율 -->
         <div>
           <div class="flex items-center justify-between gap-2 mb-1">
             <label class="text-sm font-semibold text-slate-700">환율(100엔 기준)</label>
@@ -41,8 +37,6 @@
               </button>
             </div>
           </div>
-
-          <!-- 환율(100엔 기준) 텍스트박스 -->
           <div class="relative">
             <input type="text" value="900" placeholder="0"
               class="exchange-rate w-full px-4 py-2.5 pr-10 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-right font-medium text-slate-800">
@@ -50,7 +44,6 @@
           </div>
         </div>
 
-        <!-- 배송비 -->
         <div>
           <div class="flex items-center justify-between gap-2 mb-1">
             <label class="text-sm font-semibold text-slate-700 shrink-0">배송비</label>
@@ -84,7 +77,6 @@
           </div>
         </div>
 
-        <!-- 마진 (퍼센트 / 금액 선택) -->
         <div>
           <div class="flex items-center justify-between mb-1">
             <label class="text-sm font-semibold text-slate-700">마진</label>
@@ -107,33 +99,27 @@
         </div>
       </div>
 
-      <!-- 구분선 -->
       <div class="border-t border-slate-200"></div>
 
-      <!-- 오픈마켓별 판매가격 출력 영역 (가로 2개 x 세로 2개) -->
       <div class="space-y-3">
         <h2 class="text-sm font-semibold text-slate-500">마켓별 판매가격</h2>
 
         <div class="grid grid-cols-2 gap-3">
-          <!-- 쿠팡 -->
           <div class="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-lg px-3.5 py-3">
             <span class="text-xs font-semibold text-slate-700">쿠팡 <span class="font-normal text-slate-500">(10.8%)</span></span>
             <span class="sale-coupang text-sm font-bold text-slate-900">0원</span>
           </div>
 
-          <!-- 스마트스토어 -->
           <div class="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-lg px-3.5 py-3">
             <span class="text-xs font-semibold text-slate-700">스스 <span class="font-normal text-slate-500">(5.6%)</span></span>
             <span class="sale-smartstore text-sm font-bold text-slate-900">0원</span>
           </div>
 
-          <!-- 11번가 -->
           <div class="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-lg px-3.5 py-3">
             <span class="text-xs font-semibold text-slate-700">11번가 <span class="font-normal text-slate-500">(13.0%)</span></span>
             <span class="sale-11st text-sm font-bold text-slate-900">0원</span>
           </div>
 
-          <!-- EMS -->
           <div class="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-lg px-3.5 py-3">
             <span class="text-xs font-semibold text-slate-700">EMS <span class="font-normal text-slate-500">(13.0%)</span></span>
             <span class="sale-ems text-sm font-bold text-slate-900">0원</span>
@@ -142,22 +128,31 @@
       </div>
     </div>
 
-    <!-- 오른쪽 계산기 (추가) -->
-    <div class="calc-card w-full bg-white rounded-2xl shadow-lg p-6 space-y-6">
-      <!-- 헤더 -->
+    <!-- 오른쪽 계산기: 저가 소싱 시 판매가 차감액 계산기 -->
+    <div id="priceCutCalculator" class="w-full bg-white rounded-2xl shadow-lg p-6 space-y-6">
       <div class="text-center border-b border-slate-200 pb-4">
-        <h2 class="text-xl font-bold text-slate-800">일본구매대행 마진 계산기 #2</h2>
+        <h2 class="text-xl font-bold text-slate-800">판매가 인하 계산기</h2>
       </div>
 
-      <!-- 입력 영역 -->
       <div class="space-y-4">
-        <!-- 구매가 -->
-        <div>
-          <label class="block text-sm font-semibold text-slate-700 mb-1">구매가 (엔)</label>
-          <div class="relative">
-            <input type="text" placeholder="0"
-              class="buy-price w-full px-4 py-2.5 pr-10 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-right font-medium text-slate-800">
-            <span class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 text-sm">¥</span>
+        <!-- 기존 구매가 / 신규 구매가 -->
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-sm font-semibold text-slate-700 mb-1">기존 구매가 (엔)</label>
+            <div class="relative">
+              <input type="text" id="oldBuyPrice" placeholder="2,000"
+                class="w-full px-3.5 py-2.5 pr-8 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-right font-medium text-slate-800">
+              <span class="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-500 text-sm">¥</span>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-sm font-semibold text-slate-700 mb-1">신규 구매가 (엔)</label>
+            <div class="relative">
+              <input type="text" id="newBuyPrice" placeholder="1,500"
+                class="w-full px-3.5 py-2.5 pr-8 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-right font-medium text-slate-800">
+              <span class="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-500 text-sm">¥</span>
+            </div>
           </div>
         </div>
 
@@ -167,51 +162,15 @@
             <label class="text-sm font-semibold text-slate-700">환율(100엔 기준)</label>
             <div class="flex items-center gap-1.5">
               <span class="text-xs font-medium text-slate-600">실시간환율 :</span>
-              <button type="button"
-                class="apply-rate-btn px-2.5 py-1 text-xs font-semibold rounded-md border border-blue-600 bg-blue-50 text-blue-700 hover:bg-blue-600 hover:text-white transition-colors">
+              <button type="button" id="cutApplyRateBtn"
+                class="px-2.5 py-1 text-xs font-semibold rounded-md border border-blue-600 bg-blue-50 text-blue-700 hover:bg-blue-600 hover:text-white transition-colors">
                 불러오는 중...
               </button>
             </div>
           </div>
-
-          <!-- 환율(100엔 기준) 텍스트박스 -->
           <div class="relative">
-            <input type="text" value="900" placeholder="0"
-              class="exchange-rate w-full px-4 py-2.5 pr-10 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-right font-medium text-slate-800">
-            <span class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 text-sm">원</span>
-          </div>
-        </div>
-
-        <!-- 배송비 -->
-        <div>
-          <div class="flex items-center justify-between gap-2 mb-1">
-            <label class="text-sm font-semibold text-slate-700 shrink-0">배송비</label>
-            <div class="flex flex-wrap justify-end gap-1">
-              <button type="button" data-shipping="8000"
-                class="shipping-btn px-2 py-0.5 text-xs font-medium rounded-md border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 transition-colors">
-                8000원
-              </button>
-              <button type="button" data-shipping="10000"
-                class="shipping-btn px-2 py-0.5 text-xs font-medium rounded-md border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 transition-colors">
-                10000원
-              </button>
-              <button type="button" data-shipping="12000"
-                class="shipping-btn px-2 py-0.5 text-xs font-medium rounded-md border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 transition-colors">
-                12000원
-              </button>
-              <button type="button" data-shipping="15000"
-                class="shipping-btn px-2 py-0.5 text-xs font-medium rounded-md border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 transition-colors">
-                15000원
-              </button>
-              <button type="button"
-                class="shipping-custom-btn shipping-btn px-2 py-0.5 text-xs font-medium rounded-md border border-slate-300 bg-slate-50 text-slate-700 hover:bg-slate-100 transition-colors">
-                직접입력
-              </button>
-            </div>
-          </div>
-          <div class="relative">
-            <input type="text" placeholder="0"
-              class="shipping-fee w-full px-4 py-2.5 pr-10 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-right font-medium text-slate-800">
+            <input type="text" id="cutExchangeRate" value="900" placeholder="0"
+              class="w-full px-4 py-2.5 pr-10 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-right font-medium text-slate-800">
             <span class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 text-sm">원</span>
           </div>
         </div>
@@ -222,53 +181,48 @@
             <label class="text-sm font-semibold text-slate-700">마진</label>
             <div class="inline-flex rounded-md border border-slate-300 overflow-hidden text-xs font-semibold">
               <label class="cursor-pointer">
-                <input type="radio" name="marginType_right" value="percent" class="margin-type peer sr-only" checked>
+                <input type="radio" name="cutMarginType" value="percent" class="cut-margin-type peer sr-only" checked>
                 <span class="block px-3 py-1 bg-white text-slate-600 peer-checked:bg-blue-600 peer-checked:text-white transition-colors">%</span>
               </label>
               <label class="cursor-pointer border-l border-slate-300">
-                <input type="radio" name="marginType_right" value="amount" class="margin-type peer sr-only">
+                <input type="radio" name="cutMarginType" value="amount" class="cut-margin-type peer sr-only">
                 <span class="block px-3 py-1 bg-white text-slate-600 peer-checked:bg-blue-600 peer-checked:text-white transition-colors">원</span>
               </label>
             </div>
           </div>
           <div class="relative">
-            <input type="text" placeholder="0"
-              class="margin-input w-full px-4 py-2.5 pr-10 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-right font-medium text-slate-800">
-            <span class="margin-unit absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 text-sm">%</span>
+            <input type="text" id="cutMargin" placeholder="0"
+              class="w-full px-4 py-2.5 pr-10 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-right font-medium text-slate-800">
+            <span id="cutMarginUnit" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 text-sm">%</span>
           </div>
         </div>
       </div>
 
-      <!-- 구분선 -->
       <div class="border-t border-slate-200"></div>
 
-      <!-- 오픈마켓별 판매가격 출력 영역 (가로 2개 x 세로 2개) -->
+      <!-- 마켓별 판매가에서 뺄 금액 출력 (가로 2개 x 세로 2개) -->
       <div class="space-y-3">
-        <h3 class="text-sm font-semibold text-slate-500">마켓별 판매가격</h3>
+        <h3 class="text-sm font-semibold text-slate-500">마켓별 판매가에서 뺄 금액</h3>
 
         <div class="grid grid-cols-2 gap-3">
-          <!-- 쿠팡 -->
-          <div class="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-lg px-3.5 py-3">
+          <div class="flex flex-col justify-between bg-slate-50 border border-slate-200 rounded-lg px-3.5 py-3 gap-1">
             <span class="text-xs font-semibold text-slate-700">쿠팡 <span class="font-normal text-slate-500">(10.8%)</span></span>
-            <span class="sale-coupang text-sm font-bold text-slate-900">0원</span>
+            <span id="cutCoupang" class="text-sm font-bold text-red-600 text-right">-0원</span>
           </div>
 
-          <!-- 스마트스토어 -->
-          <div class="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-lg px-3.5 py-3">
+          <div class="flex flex-col justify-between bg-slate-50 border border-slate-200 rounded-lg px-3.5 py-3 gap-1">
             <span class="text-xs font-semibold text-slate-700">스스 <span class="font-normal text-slate-500">(5.6%)</span></span>
-            <span class="sale-smartstore text-sm font-bold text-slate-900">0원</span>
+            <span id="cutSmartstore" class="text-sm font-bold text-red-600 text-right">-0원</span>
           </div>
 
-          <!-- 11번가 -->
-          <div class="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-lg px-3.5 py-3">
+          <div class="flex flex-col justify-between bg-slate-50 border border-slate-200 rounded-lg px-3.5 py-3 gap-1">
             <span class="text-xs font-semibold text-slate-700">11번가 <span class="font-normal text-slate-500">(13.0%)</span></span>
-            <span class="sale-11st text-sm font-bold text-slate-900">0원</span>
+            <span id="cut11st" class="text-sm font-bold text-red-600 text-right">-0원</span>
           </div>
 
-          <!-- EMS -->
-          <div class="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-lg px-3.5 py-3">
+          <div class="flex flex-col justify-between bg-slate-50 border border-slate-200 rounded-lg px-3.5 py-3 gap-1">
             <span class="text-xs font-semibold text-slate-700">EMS <span class="font-normal text-slate-500">(13.0%)</span></span>
-            <span class="sale-ems text-sm font-bold text-slate-900">0원</span>
+            <span id="cutEms" class="text-sm font-bold text-red-600 text-right">-0원</span>
           </div>
         </div>
       </div>
@@ -276,7 +230,6 @@
 
   </div>
 
-  <!-- UI + 실시간 환율 + 마켓별 판매가 계산 스크립트 -->
   <script>
     const MARKET_FEES = {
       coupang: 0.108,
@@ -286,7 +239,7 @@
     };
 
     let fetchedRate = '';
-    const applyRateBtns = document.querySelectorAll('.apply-rate-btn');
+    const allRateBtns = [];
 
     function parseNum(str) {
       if (!str) return 0;
@@ -320,7 +273,12 @@
       el.textContent = `${roundedSale.toLocaleString('ko-KR')}원`;
     }
 
-    function initCalculatorCard(card) {
+    function setCutPrice(el, cutAmount) {
+      const roundedCut = Math.max(0, Math.round(cutAmount));
+      el.textContent = `-${roundedCut.toLocaleString('ko-KR')}원`;
+    }
+
+    function initLeftCalculator(card) {
       const buyPriceInput = card.querySelector('.buy-price');
       const exchangeRateInput = card.querySelector('.exchange-rate');
       const shippingInput = card.querySelector('.shipping-fee');
@@ -330,6 +288,7 @@
       const shippingBtns = card.querySelectorAll('.shipping-btn');
       const shippingCustomBtn = card.querySelector('.shipping-custom-btn');
       const applyRateBtn = card.querySelector('.apply-rate-btn');
+      allRateBtns.push(applyRateBtn);
 
       const saleCoupangEl = card.querySelector('.sale-coupang');
       const saleSmartstoreEl = card.querySelector('.sale-smartstore');
@@ -435,6 +394,90 @@
       calculatePrices();
     }
 
+    function initRightCutCalculator() {
+      const oldBuyInput = document.getElementById('oldBuyPrice');
+      const newBuyInput = document.getElementById('newBuyPrice');
+      const rateInput = document.getElementById('cutExchangeRate');
+      const marginInput = document.getElementById('cutMargin');
+      const marginTypeInputs = document.querySelectorAll('.cut-margin-type');
+      const marginUnit = document.getElementById('cutMarginUnit');
+      const applyRateBtn = document.getElementById('cutApplyRateBtn');
+      allRateBtns.push(applyRateBtn);
+
+      const cutCoupangEl = document.getElementById('cutCoupang');
+      const cutSmartstoreEl = document.getElementById('cutSmartstore');
+      const cut11stEl = document.getElementById('cut11st');
+      const cutEmsEl = document.getElementById('cutEms');
+
+      function calculateCut() {
+        const oldBuy = parseNum(oldBuyInput.value);
+        const newBuy = parseNum(newBuyInput.value);
+        const rate100 = parseNum(rateInput.value);
+        const marginVal = parseNum(marginInput.value);
+        const checkedType = document.querySelector('.cut-margin-type:checked');
+        const marginType = checkedType ? checkedType.value : 'percent';
+
+        // 더 싼 물품을 찾았을 때 줄어드는 엔화 구매가 차이(기존 - 신규)
+        const savedJpy = Math.max(0, oldBuy - newBuy);
+        if (savedJpy <= 0 || rate100 <= 0) {
+          setCutPrice(cutCoupangEl, 0);
+          setCutPrice(cutSmartstoreEl, 0);
+          setCutPrice(cut11stEl, 0);
+          setCutPrice(cutEmsEl, 0);
+          return;
+        }
+
+        const savedCostKrw = savedJpy * (rate100 / 100);
+        let savedPayout = savedCostKrw;
+        if (marginType === 'percent') {
+          const marginRate = Math.min(marginVal / 100, 0.95);
+          savedPayout = savedCostKrw / (1 - marginRate);
+        }
+
+        setCutPrice(cutCoupangEl, ceilToTen(savedPayout / (1 - MARKET_FEES.coupang)));
+        setCutPrice(cutSmartstoreEl, ceilToTen(savedPayout / (1 - MARKET_FEES.smartstore)));
+        setCutPrice(cut11stEl, ceilToTen(savedPayout / (1 - MARKET_FEES.st11)));
+        setCutPrice(cutEmsEl, ceilToTen(savedPayout / (1 - MARKET_FEES.ems)));
+      }
+
+      oldBuyInput.addEventListener('input', () => {
+        formatCommaInput(oldBuyInput, false);
+        calculateCut();
+      });
+
+      newBuyInput.addEventListener('input', () => {
+        formatCommaInput(newBuyInput, false);
+        calculateCut();
+      });
+
+      rateInput.addEventListener('input', () => {
+        formatCommaInput(rateInput, true);
+        calculateCut();
+      });
+
+      marginInput.addEventListener('input', () => {
+        const checkedType = document.querySelector('.cut-margin-type:checked');
+        const isPercent = checkedType ? checkedType.value === 'percent' : true;
+        formatCommaInput(marginInput, isPercent);
+        calculateCut();
+      });
+
+      marginTypeInputs.forEach(input => {
+        input.addEventListener('change', (e) => {
+          marginUnit.textContent = e.target.value === 'percent' ? '%' : '원';
+          calculateCut();
+        });
+      });
+
+      applyRateBtn.addEventListener('click', () => {
+        if (!fetchedRate) return;
+        rateInput.value = fetchedRate;
+        calculateCut();
+      });
+
+      calculateCut();
+    }
+
     async function fetchJpyPer100() {
       try {
         const res = await fetch('https://api.frankfurter.dev/v2/rate/jpy/krw');
@@ -457,23 +500,24 @@
     }
 
     async function loadApiRate() {
-      applyRateBtns.forEach(btn => {
+      allRateBtns.forEach(btn => {
         btn.textContent = '불러오는 중...';
       });
       try {
         fetchedRate = await fetchJpyPer100();
-        applyRateBtns.forEach(btn => {
+        allRateBtns.forEach(btn => {
           btn.textContent = `${fetchedRate}원`;
         });
       } catch (e) {
         fetchedRate = '';
-        applyRateBtns.forEach(btn => {
+        allRateBtns.forEach(btn => {
           btn.textContent = '조회 실패';
         });
       }
     }
 
-    document.querySelectorAll('.calc-card').forEach(initCalculatorCard);
+    document.querySelectorAll('.calc-card').forEach(initLeftCalculator);
+    initRightCutCalculator();
     loadApiRate();
   </script>
 

@@ -128,7 +128,7 @@
       </div>
     </div>
 
-    <!-- 오른쪽 계산기: 기존 계산식 기준 마이너스(-) 뺄 금액 계산기 -->
+    <!-- 오른쪽 계산기: (기존 구매가 - 신규 구매가) 환율 적용 마이너스 금액 하나만 출력 -->
     <div id="priceCutCalculator" class="w-full bg-white rounded-2xl shadow-lg p-6 space-y-6">
       <div class="text-center border-b border-slate-200 pb-4">
         <h2 class="text-xl font-bold text-slate-800">판매가 차감 계산기</h2>
@@ -174,90 +174,15 @@
             <span class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 text-sm">원</span>
           </div>
         </div>
-
-        <!-- 배송비 -->
-        <div>
-          <div class="flex items-center justify-between gap-2 mb-1">
-            <label for="cutShippingFee" class="text-sm font-semibold text-slate-700 shrink-0">배송비</label>
-            <div class="flex flex-wrap justify-end gap-1">
-              <button type="button" data-shipping="8000"
-                class="cut-shipping-btn px-2 py-0.5 text-xs font-medium rounded-md border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 transition-colors">
-                8000원
-              </button>
-              <button type="button" data-shipping="10000"
-                class="cut-shipping-btn px-2 py-0.5 text-xs font-medium rounded-md border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 transition-colors">
-                10000원
-              </button>
-              <button type="button" data-shipping="12000"
-                class="cut-shipping-btn px-2 py-0.5 text-xs font-medium rounded-md border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 transition-colors">
-                12000원
-              </button>
-              <button type="button" data-shipping="15000"
-                class="cut-shipping-btn px-2 py-0.5 text-xs font-medium rounded-md border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 transition-colors">
-                15000원
-              </button>
-              <button type="button" id="cutShippingCustomBtn"
-                class="cut-shipping-btn px-2 py-0.5 text-xs font-medium rounded-md border border-slate-300 bg-slate-50 text-slate-700 hover:bg-slate-100 transition-colors">
-                직접입력
-              </button>
-            </div>
-          </div>
-          <div class="relative">
-            <input type="text" id="cutShippingFee" placeholder="0"
-              class="w-full px-4 py-2.5 pr-10 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-right font-medium text-slate-800">
-            <span class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 text-sm">원</span>
-          </div>
-        </div>
-
-        <!-- 마진 (퍼센트 / 금액 선택) -->
-        <div>
-          <div class="flex items-center justify-between mb-1">
-            <label for="cutMargin" class="text-sm font-semibold text-slate-700">마진</label>
-            <div class="inline-flex rounded-md border border-slate-300 overflow-hidden text-xs font-semibold">
-              <label class="cursor-pointer">
-                <input type="radio" name="cutMarginType" value="percent" class="cut-margin-type peer sr-only" checked>
-                <span class="block px-3 py-1 bg-white text-slate-600 peer-checked:bg-blue-600 peer-checked:text-white transition-colors">%</span>
-              </label>
-              <label class="cursor-pointer border-l border-slate-300">
-                <input type="radio" name="cutMarginType" value="amount" class="cut-margin-type peer sr-only">
-                <span class="block px-3 py-1 bg-white text-slate-600 peer-checked:bg-blue-600 peer-checked:text-white transition-colors">원</span>
-              </label>
-            </div>
-          </div>
-          <div class="relative">
-            <input type="text" id="cutMargin" placeholder="0"
-              class="w-full px-4 py-2.5 pr-10 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-right font-medium text-slate-800">
-            <span id="cutMarginUnit" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 text-sm">%</span>
-          </div>
-        </div>
       </div>
 
       <div class="border-t border-slate-200"></div>
 
-      <!-- 기존 계산식 기준 마이너스(-) 뺄 금액 출력 (가로 2개 x 세로 2개) -->
-      <div class="space-y-3">
+      <!-- 마이너스(-) 뺄 금액 하나만 출력 -->
+      <div class="space-y-2">
         <h3 class="text-sm font-semibold text-slate-500">마이너스(-) 뺄 금액</h3>
-
-        <div class="grid grid-cols-2 gap-3">
-          <div class="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-lg px-3.5 py-3">
-            <span class="text-xs font-semibold text-slate-700">쿠팡 <span class="font-normal text-slate-500">(10.8%)</span></span>
-            <span id="cutCoupang" class="text-sm font-bold text-red-600">-0원</span>
-          </div>
-
-          <div class="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-lg px-3.5 py-3">
-            <span class="text-xs font-semibold text-slate-700">스스 <span class="font-normal text-slate-500">(5.6%)</span></span>
-            <span id="cutSmartstore" class="text-sm font-bold text-red-600">-0원</span>
-          </div>
-
-          <div class="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-lg px-3.5 py-3">
-            <span class="text-xs font-semibold text-slate-700">11번가 <span class="font-normal text-slate-500">(13.0%)</span></span>
-            <span id="cut11st" class="text-sm font-bold text-red-600">-0원</span>
-          </div>
-
-          <div class="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-lg px-3.5 py-3">
-            <span class="text-xs font-semibold text-slate-700">EMS <span class="font-normal text-slate-500">(13.0%)</span></span>
-            <span id="cutEms" class="text-sm font-bold text-red-600">-0원</span>
-          </div>
+        <div class="bg-slate-50 border border-slate-200 rounded-xl px-4 py-4 flex items-center justify-end">
+          <span id="cutAmountResult" class="text-2xl font-bold text-red-600">-0원</span>
         </div>
       </div>
     </div>
@@ -302,27 +227,9 @@
       return Math.ceil(val / 10) * 10;
     }
 
-    // 왼쪽 계산식: 원가 -> 목표정산액 -> 수수료 반영 판매가
-    function calcMarketSalePrice(buyJpy, rate100, shippingKrw, marginVal, marginType, feeRate) {
-      const costKrw = (buyJpy * (rate100 / 100)) + shippingKrw;
-      let targetPayout = costKrw;
-      if (marginType === 'percent') {
-        const marginRate = Math.min(marginVal / 100, 0.95);
-        targetPayout = costKrw / (1 - marginRate);
-      } else {
-        targetPayout = costKrw + marginVal;
-      }
-      return ceilToTen(targetPayout / (1 - feeRate));
-    }
-
     function setSalePrice(el, price) {
       const roundedSale = Math.max(0, Math.round(price));
       el.textContent = `${roundedSale.toLocaleString('ko-KR')}원`;
-    }
-
-    function setMinusPrice(el, diffAmount) {
-      const roundedDiff = Math.max(0, Math.round(diffAmount));
-      el.textContent = `-${roundedDiff.toLocaleString('ko-KR')}원`;
     }
 
     // 왼쪽 계산기 (원본 유지)
@@ -370,10 +277,20 @@
           return;
         }
 
-        setSalePrice(saleCoupangEl, calcMarketSalePrice(buyJpy, rate100, shippingKrw, marginVal, marginType, MARKET_FEES.coupang));
-        setSalePrice(saleSmartstoreEl, calcMarketSalePrice(buyJpy, rate100, shippingKrw, marginVal, marginType, MARKET_FEES.smartstore));
-        setSalePrice(sale11stEl, calcMarketSalePrice(buyJpy, rate100, shippingKrw, marginVal, marginType, MARKET_FEES.st11));
-        setSalePrice(saleEmsEl, calcMarketSalePrice(buyJpy, rate100, shippingKrw, marginVal, marginType, MARKET_FEES.ems));
+        const costKrw = (buyJpy * (rate100 / 100)) + shippingKrw;
+
+        let targetPayout = costKrw;
+        if (marginType === 'percent') {
+          const marginRate = Math.min(marginVal / 100, 0.95);
+          targetPayout = costKrw / (1 - marginRate);
+        } else {
+          targetPayout = costKrw + marginVal;
+        }
+
+        setSalePrice(saleCoupangEl, ceilToTen(targetPayout / (1 - MARKET_FEES.coupang)));
+        setSalePrice(saleSmartstoreEl, ceilToTen(targetPayout / (1 - MARKET_FEES.smartstore)));
+        setSalePrice(sale11stEl, ceilToTen(targetPayout / (1 - MARKET_FEES.st11)));
+        setSalePrice(saleEmsEl, ceilToTen(targetPayout / (1 - MARKET_FEES.ems)));
       }
 
       buyPriceInput.addEventListener('input', () => {
@@ -432,65 +349,23 @@
       calculatePrices();
     }
 
-    // 오른쪽 계산기: 기존 계산식 기준 (기존 구매가 판매가 - 신규 구매가 판매가) 마이너스 금액 계산
+    // 오른쪽 계산기: (기존 구매가 - 신규 구매가) 환율 적용 마이너스 금액 하나만 계산
     function initRightCutCalculator() {
       const oldBuyInput = document.getElementById('oldBuyPrice');
       const newBuyInput = document.getElementById('newBuyPrice');
       const rateInput = document.getElementById('cutExchangeRate');
-      const shippingInput = document.getElementById('cutShippingFee');
-      const marginInput = document.getElementById('cutMargin');
-      const marginTypeInputs = document.querySelectorAll('.cut-margin-type');
-      const marginUnit = document.getElementById('cutMarginUnit');
-      const shippingBtns = document.querySelectorAll('.cut-shipping-btn');
-      const shippingCustomBtn = document.getElementById('cutShippingCustomBtn');
       const applyRateBtn = document.getElementById('cutApplyRateBtn');
+      const cutAmountResult = document.getElementById('cutAmountResult');
       allRateBtns.push(applyRateBtn);
-
-      const cutCoupangEl = document.getElementById('cutCoupang');
-      const cutSmartstoreEl = document.getElementById('cutSmartstore');
-      const cut11stEl = document.getElementById('cut11st');
-      const cutEmsEl = document.getElementById('cutEms');
-
-      function setActiveShippingBtn(activeBtn) {
-        shippingBtns.forEach(btn => {
-          btn.classList.remove('bg-blue-600', 'text-white', 'border-blue-600', 'hover:bg-blue-700');
-          btn.classList.add('bg-white', 'text-slate-700', 'border-slate-300', 'hover:bg-slate-50');
-        });
-        if (activeBtn) {
-          activeBtn.classList.remove('bg-white', 'text-slate-700', 'border-slate-300', 'hover:bg-slate-50');
-          activeBtn.classList.add('bg-blue-600', 'text-white', 'border-blue-600', 'hover:bg-blue-700');
-        }
-      }
 
       function calculateCut() {
         const oldBuy = parseNum(oldBuyInput.value);
         const newBuy = parseNum(newBuyInput.value);
         const rate100 = parseNum(rateInput.value);
-        const shippingKrw = parseNum(shippingInput.value);
-        const marginVal = parseNum(marginInput.value);
-        const checkedType = document.querySelector('.cut-margin-type:checked');
-        const marginType = checkedType ? checkedType.value : 'percent';
 
-        if (oldBuy <= 0 || newBuy <= 0 || newBuy >= oldBuy || rate100 <= 0) {
-          setMinusPrice(cutCoupangEl, 0);
-          setMinusPrice(cutSmartstoreEl, 0);
-          setMinusPrice(cut11stEl, 0);
-          setMinusPrice(cutEmsEl, 0);
-          return;
-        }
-
-        const markets = [
-          { el: cutCoupangEl, fee: MARKET_FEES.coupang },
-          { el: cutSmartstoreEl, fee: MARKET_FEES.smartstore },
-          { el: cut11stEl, fee: MARKET_FEES.st11 },
-          { el: cutEmsEl, fee: MARKET_FEES.ems }
-        ];
-
-        markets.forEach(({ el, fee }) => {
-          const oldSale = calcMarketSalePrice(oldBuy, rate100, shippingKrw, marginVal, marginType, fee);
-          const newSale = calcMarketSalePrice(newBuy, rate100, shippingKrw, marginVal, marginType, fee);
-          setMinusPrice(el, Math.max(0, oldSale - newSale));
-        });
+        const diffJpy = Math.max(0, oldBuy - newBuy);
+        const minusKrw = Math.round(diffJpy * (rate100 / 100));
+        cutAmountResult.textContent = `-${minusKrw.toLocaleString('ko-KR')}원`;
       }
 
       oldBuyInput.addEventListener('input', () => {
@@ -506,43 +381,6 @@
       rateInput.addEventListener('input', () => {
         formatCommaInput(rateInput, true);
         calculateCut();
-      });
-
-      shippingInput.addEventListener('input', () => {
-        const val = shippingInput.value.replace(/,/g, '').trim();
-        const matched = Array.from(shippingBtns).find(b => b.dataset.shipping === val);
-        setActiveShippingBtn(matched || shippingCustomBtn);
-        formatCommaInput(shippingInput, false);
-        calculateCut();
-      });
-
-      marginInput.addEventListener('input', () => {
-        const checkedType = document.querySelector('.cut-margin-type:checked');
-        const isPercent = checkedType ? checkedType.value === 'percent' : true;
-        formatCommaInput(marginInput, isPercent);
-        calculateCut();
-      });
-
-      marginTypeInputs.forEach(input => {
-        input.addEventListener('change', (e) => {
-          marginUnit.textContent = e.target.value === 'percent' ? '%' : '원';
-          calculateCut();
-        });
-      });
-
-      shippingBtns.forEach(btn => {
-        btn.addEventListener('click', () => {
-          if (btn === shippingCustomBtn) {
-            shippingInput.value = '';
-            setActiveShippingBtn(shippingCustomBtn);
-            shippingInput.focus();
-            calculateCut();
-            return;
-          }
-          shippingInput.value = Number(btn.dataset.shipping).toLocaleString('ko-KR');
-          setActiveShippingBtn(btn);
-          calculateCut();
-        });
       });
 
       applyRateBtn.addEventListener('click', () => {

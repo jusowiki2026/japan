@@ -107,32 +107,34 @@
     <!-- 구분선 -->
     <div class="border-t border-slate-200"></div>
 
-    <!-- 오픈마켓별 판매가격 출력 영역 -->
+    <!-- 오픈마켓별 판매가격 출력 영역 (가로 2개 x 세로 2개) -->
     <div class="space-y-3">
       <h2 class="text-sm font-semibold text-slate-500">마켓별 판매가격</h2>
 
-      <!-- 쿠팡 -->
-      <div class="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-lg px-4 py-3">
-        <span class="font-semibold text-slate-700">쿠팡</span>
-        <span id="priceCoupang" class="text-lg font-bold text-slate-900">0 <span class="text-sm font-normal text-slate-500">원</span></span>
-      </div>
+      <div class="grid grid-cols-2 gap-3">
+        <!-- 쿠팡 -->
+        <div class="flex flex-col justify-between bg-slate-50 border border-slate-200 rounded-lg px-4 py-3 gap-1">
+          <span class="text-sm font-semibold text-slate-700">쿠팡</span>
+          <span id="priceCoupang" class="text-lg font-bold text-slate-900 text-right">0 <span class="text-sm font-normal text-slate-500">원</span></span>
+        </div>
 
-      <!-- 스마트스토어 -->
-      <div class="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-lg px-4 py-3">
-        <span class="font-semibold text-slate-700">스스 (스마트스토어)</span>
-        <span id="priceSmartstore" class="text-lg font-bold text-slate-900">0 <span class="text-sm font-normal text-slate-500">원</span></span>
-      </div>
+        <!-- 스마트스토어 -->
+        <div class="flex flex-col justify-between bg-slate-50 border border-slate-200 rounded-lg px-4 py-3 gap-1">
+          <span class="text-sm font-semibold text-slate-700">스스 (스마트스토어)</span>
+          <span id="priceSmartstore" class="text-lg font-bold text-slate-900 text-right">0 <span class="text-sm font-normal text-slate-500">원</span></span>
+        </div>
 
-      <!-- 11번가 -->
-      <div class="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-lg px-4 py-3">
-        <span class="font-semibold text-slate-700">11번가</span>
-        <span id="price11st" class="text-lg font-bold text-slate-900">0 <span class="text-sm font-normal text-slate-500">원</span></span>
-      </div>
+        <!-- 11번가 -->
+        <div class="flex flex-col justify-between bg-slate-50 border border-slate-200 rounded-lg px-4 py-3 gap-1">
+          <span class="text-sm font-semibold text-slate-700">11번가</span>
+          <span id="price11st" class="text-lg font-bold text-slate-900 text-right">0 <span class="text-sm font-normal text-slate-500">원</span></span>
+        </div>
 
-      <!-- 지마켓/옥션 -->
-      <div class="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-lg px-4 py-3">
-        <span class="font-semibold text-slate-700">지마켓 / 옥션</span>
-        <span id="priceGmarketAuction" class="text-lg font-bold text-slate-900">0 <span class="text-sm font-normal text-slate-500">원</span></span>
+        <!-- 지마켓/옥션 -->
+        <div class="flex flex-col justify-between bg-slate-50 border border-slate-200 rounded-lg px-4 py-3 gap-1">
+          <span class="text-sm font-semibold text-slate-700">지마켓 / 옥션</span>
+          <span id="priceGmarketAuction" class="text-lg font-bold text-slate-900 text-right">0 <span class="text-sm font-normal text-slate-500">원</span></span>
+        </div>
       </div>
     </div>
   </div>
